@@ -1,0 +1,361 @@
+import { useState, useEffect } from 'react';
+import { Header } from './components/Header';
+import { InteractiveMap } from './components/InteractiveMap';
+import { RouteSearchSheet } from './components/RouteSearchSheet';
+import { RouteComparisonCard } from './components/RouteComparisonCard';
+import { ReviewModal } from './components/ReviewModal';
+import { ShareTripModal } from './components/ShareTripModal';
+import { GuardianModal } from './components/GuardianModal';
+import { SOSModal } from './components/SOSModal';
+import { FakeCallModal } from './components/FakeCallModal';
+import { GuardianFeedModal } from './components/GuardianFeedModal';
+import { ActiveNavigationOverlay } from './components/ActiveNavigationOverlay';
+import { WelcomeOnboardingModal } from './components/WelcomeOnboardingModal';
+import { LiveMonitorView } from './components/LiveMonitorView';
+
+import type {
+  LocationPoint,
+  RouteOption,
+  SafeHaven,
+  CommunityAlert,
+  GuardianStats,
+  SafetyReviewInput,
+  GuardianTip
+} from './types';
+
+import {
+  INITIAL_LOCATIONS,
+  INITIAL_SAFE_HAVENS,
+  INITIAL_ALERTS,
+  INITIAL_GUARDIAN_STATS,
+  INITIAL_TIPS
+} from './services/mockData';
+
+import { calculateSafetyRoutes } from './services/routingService';
+import {
+  loadCommunityAlerts,
+  loadSafeHavens,
+  loadGuardianTips,
+  sendStreetReview,
+  subscribeToRealtimeAlerts,
+  subscribeToRealtimeTips
+} from './services/supabaseService';
+
+export function App() {
+  const [origin, setOrigin] = useState<LocationPoint>(INITIAL_LOCATIONS[0]);
+  const [destination, setDestination] = useState<LocationPoint>(INITIAL_LOCATIONS[3]);
+  const [routes, setRoutes] = useState<RouteOption[]>([]);
+  const [selectedRouteId, setSelectedRouteId] = useState<string>('route-safest');
+  const [isNavigating, setIsNavigating] = useState<boolean>(false);
+
+  // Estados de Comunidade (com carregamento inicial do banco)
+  const [safeHavens, setSafeHavens] = useState<SafeHaven[]>(() => {
+    const saved = localStorage.getItem('rs_safe_havens');
+    return saved ? JSON.parse(saved) : INITIAL_SAFE_HAVENS;
+  });
+
+  const [alerts, setAlerts] = useState<CommunityAlert[]>(() => {
+    const saved = localStorage.getItem('rs_alerts');
+    return saved ? JSON.parse(saved) : INITIAL_ALERTS;
+  });
+
+  const [tips, setTips] = useState<GuardianTip[]>(() => {
+    const saved = localStorage.getItem('rs_tips');
+    return saved ? JSON.parse(saved) : INITIAL_TIPS;
+  });
+
+  const [guardianStats, setGuardianStats] = useState<GuardianStats>(() => {
+    const saved = localStorage.getItem('rs_guardian_stats');
+    return saved ? JSON.parse(saved) : INITIAL_GUARDIAN_STATS;
+  });
+
+  // Estados de Modais
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isGuardianModalOpen, setIsGuardianModalOpen] = useState(false);
+  const [isSOSModalOpen, setIsSOSModalOpen] = useState(false);
+  const [isFakeCallModalOpen, setIsFakeCallModalOpen] = useState(false);
+  const [isFeedModalOpen, setIsFeedModalOpen] = useState(false);
+  const [showWelcome, setShowWelcome] = useState<boolean>(() => !localStorage.getItem('rs_welcomed'));
+  const [isMonitorMode, setIsMonitorMode] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('monitor') === 'true';
+    }
+    return false;
+  });
+
+  // 1. Sincronização inicial com o Supabase e escuta Realtime
+  useEffect(() => {
+    async function initCloudData() {
+      const [cloudHavens, cloudAlerts, cloudTips] = await Promise.all([
+        loadSafeHavens(),
+        loadCommunityAlerts(),
+        loadGuardianTips()
+      ]);
+      setSafeHavens(cloudHavens);
+      setAlerts(cloudAlerts);
+      setTips(cloudTips);
+    }
+    initCloudData();
+
+    // Ouve novos alertas e novas dicas postadas por outras mulheres em tempo real
+    const unsubAlerts = subscribeToRealtimeAlerts((newAlert) => {
+      setAlerts(prev => [newAlert, ...prev]);
+    });
+
+    const unsubTips = subscribeToRealtimeTips((newTip) => {
+      setTips(prev => [newTip, ...prev]);
+    });
+
+    return () => {
+      unsubAlerts();
+      unsubTips();
+    };
+  }, []);
+
+  // 2. Recalcular rotas sempre que origem, destino ou alertas mudarem
+  useEffect(() => {
+    async function updateRoutes() {
+      if (origin && destination) {
+        const calculated = await calculateSafetyRoutes(origin, destination, safeHavens, alerts);
+        setRoutes(calculated);
+        if (calculated.length > 0) {
+          setSelectedRouteId(calculated[0].id);
+        }
+      }
+    }
+    updateRoutes();
+  }, [origin, destination, safeHavens, alerts]);
+
+  useEffect(() => {
+    localStorage.setItem('rs_alerts', JSON.stringify(alerts));
+  }, [alerts]);
+
+  useEffect(() => {
+    localStorage.setItem('rs_tips', JSON.stringify(tips));
+  }, [tips]);
+
+  useEffect(() => {
+    localStorage.setItem('rs_guardian_stats', JSON.stringify(guardianStats));
+  }, [guardianStats]);
+
+  const handleSwapLocations = () => {
+    const temp = origin;
+    setOrigin(destination);
+    setDestination(temp);
+  };
+
+  const handleUseCurrentLocation = () => {
+    if ('geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setOrigin({
+            id: 'current-gps',
+            name: 'Meu GPS Atual',
+            address: 'Obtido via localização do aparelho',
+            coords: {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude
+            }
+          });
+        },
+        () => {
+          alert('Não foi possível obter sua localização exata. Mantendo o ponto padrão.');
+        }
+      );
+    }
+  };
+
+  const handleSubmitReview = async (review: SafetyReviewInput) => {
+    // 1. Envia para o Supabase (Nuvem)
+    await sendStreetReview(review, 'Você (Guardiã)', guardianStats.level);
+
+    // 2. Cria o novo recado visível no Mural da Rede
+    const newTip: GuardianTip = {
+      id: `tip-${Date.now()}`,
+      authorName: 'Você (Guardiã)',
+      authorLevel: guardianStats.level,
+      streetName: review.streetName,
+      coords: review.coords,
+      tags: review.tags.length > 0 ? review.tags : ['✨ Dica de Segurança'],
+      message: review.message || (review.feltSafe ? 'Trecho tranquilo e seguro neste horário.' : 'Atenção redobrada neste trecho à noite.'),
+      createdAt: 'Agora mesmo',
+      thanksCount: 0,
+      isUrgent: Boolean(review.alertType)
+    };
+    setTips(prev => [newTip, ...prev]);
+
+    // 3. Atualiza gamificação da Guardiã (+20 pontos)
+    setGuardianStats(prev => ({
+      ...prev,
+      score: prev.score + 20,
+      reviewsGiven: prev.reviewsGiven + 1,
+      womenHelped: prev.womenHelped + 4
+    }));
+
+    // 4. Se registrou um alerta, adiciona no estado de alertas
+    if (review.alertType) {
+      const newAlert: CommunityAlert = {
+        id: `alert-${Date.now()}`,
+        type: review.alertType,
+        title: review.message || 'Alerta registrado por Guardiã',
+        streetName: review.streetName,
+        coords: review.coords,
+        description: review.message || 'Ponto de atenção reportado recentemente.',
+        createdAt: 'Agora mesmo',
+        upvotes: 1,
+        isActive: true
+      };
+      setAlerts(prev => [newAlert, ...prev]);
+    }
+  };
+
+  const handleThankTip = (tipId: string) => {
+    setTips(prev =>
+      prev.map(t => (t.id === tipId ? { ...t, thanksCount: t.thanksCount + 1 } : t))
+    );
+  };
+
+  const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
+
+  // Se o usuário abriu um Link do Anjo (?monitor=true) ou clicou no simulador
+  if (isMonitorMode && selectedRoute) {
+    return (
+      <LiveMonitorView
+        route={selectedRoute}
+        origin={origin}
+        destination={destination}
+        safeHavens={safeHavens}
+        alerts={alerts}
+        onExitMonitor={() => {
+          setIsMonitorMode(false);
+          if (typeof window !== 'undefined') {
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col h-screen w-screen bg-slate-950 text-slate-100 overflow-hidden select-none">
+      {/* 1. Header Minimalista */}
+      <Header
+        stats={guardianStats}
+        onOpenGuardianModal={() => setIsGuardianModalOpen(true)}
+        onOpenSOSModal={() => setIsSOSModalOpen(true)}
+        onOpenFakeCallModal={() => setIsFakeCallModalOpen(true)}
+        onOpenWelcomeModal={() => setShowWelcome(true)}
+      />
+
+      {/* 2. Área do Mapa e Painéis Flutuantes */}
+      <div className="flex-1 relative w-full h-full overflow-hidden">
+        <InteractiveMap
+          routes={routes}
+          selectedRouteId={selectedRouteId}
+          onSelectRoute={setSelectedRouteId}
+          safeHavens={safeHavens}
+          alerts={alerts}
+          originCoords={origin.coords}
+          destinationCoords={destination.coords}
+        />
+
+        {/* Modo de Navegação Ativa (Anjo da Guarda) */}
+        {isNavigating && selectedRoute && (
+          <ActiveNavigationOverlay
+            route={selectedRoute}
+            destination={destination}
+            onFinishNavigation={() => {
+              setIsNavigating(false);
+              setIsReviewModalOpen(true);
+            }}
+            onOpenFakeCallModal={() => setIsFakeCallModalOpen(true)}
+            onOpenShareModal={() => setIsShareModalOpen(true)}
+          />
+        )}
+
+        {/* Barra de Busca Minimalista */}
+        {!isNavigating && (
+          <div className="absolute top-3 left-3 right-3 max-w-md mx-auto z-20 pointer-events-auto">
+            <RouteSearchSheet
+              origin={origin}
+              destination={destination}
+              onSelectOrigin={setOrigin}
+              onSelectDestination={setDestination}
+              onSwapLocations={handleSwapLocations}
+              quickLocations={INITIAL_LOCATIONS}
+              onUseCurrentLocation={handleUseCurrentLocation}
+            />
+          </div>
+        )}
+
+        {/* Bottom Sheet Compacto de Decisão de Rota */}
+        {!isNavigating && routes.length > 0 && (
+          <div className="absolute bottom-3 left-3 right-3 max-w-md mx-auto z-20 pointer-events-auto">
+            <RouteComparisonCard
+              routes={routes}
+              selectedRouteId={selectedRouteId}
+              onSelectRoute={setSelectedRouteId}
+              onOpenShareModal={() => setIsShareModalOpen(true)}
+              onOpenReviewModal={() => setIsReviewModalOpen(true)}
+              onOpenFeedModal={() => setIsFeedModalOpen(true)}
+              onStartNavigation={() => setIsNavigating(true)}
+              tipsCount={tips.length}
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Modais */}
+      <GuardianFeedModal
+        isOpen={isFeedModalOpen}
+        onClose={() => setIsFeedModalOpen(false)}
+        tips={tips}
+        onOpenReviewModal={() => setIsReviewModalOpen(true)}
+        onThankTip={handleThankTip}
+      />
+      <ReviewModal
+        isOpen={isReviewModalOpen}
+        onClose={() => setIsReviewModalOpen(false)}
+        streetName={destination.name}
+        onSubmitReview={handleSubmitReview}
+      />
+
+      <ShareTripModal
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        selectedRoute={selectedRoute}
+        origin={origin}
+        destination={destination}
+        onPreviewMonitor={() => setIsMonitorMode(true)}
+      />
+
+      <GuardianModal
+        isOpen={isGuardianModalOpen}
+        onClose={() => setIsGuardianModalOpen(false)}
+        stats={guardianStats}
+      />
+
+      <SOSModal
+        isOpen={isSOSModalOpen}
+        onClose={() => setIsSOSModalOpen(false)}
+      />
+
+      <FakeCallModal
+        isOpen={isFakeCallModalOpen}
+        onClose={() => setIsFakeCallModalOpen(false)}
+      />
+
+      <WelcomeOnboardingModal
+        isOpen={showWelcome}
+        onClose={() => {
+          setShowWelcome(false);
+          localStorage.setItem('rs_welcomed', 'true');
+        }}
+      />
+    </div>
+  );
+}
+
+export default App;
