@@ -1,6 +1,8 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 import type { SafeHaven, CommunityAlert, SafetyReviewInput, GuardianTip } from '../types';
 import { INITIAL_SAFE_HAVENS, INITIAL_ALERTS, INITIAL_TIPS } from './mockData';
+import { sanitizeInput, validateCoordinates, rateLimiter } from './securityShield';
+import { attackMonitor } from './attackMonitor';
 
 // 1. Carrega os Pontos de Apoio (Farmácias 24h, Postos, Parceiros)
 export async function loadSafeHavens(): Promise<SafeHaven[]> {
@@ -103,23 +105,60 @@ export async function loadGuardianTips(): Promise<GuardianTip[]> {
   }
 }
 
-// 4. Salva a Avaliação / Recado da Guardiã (Alimenta o Mural e o Banco)
+// 4. Salva a Avaliação / Recado da Guardiã (Alimenta o Mural e o Banco com Defesa Ativa)
 export async function sendStreetReview(
   review: SafetyReviewInput,
   authorName = 'Você (Guardiã)',
   authorLevel = 'Guardiã Nível 1'
 ): Promise<boolean> {
+  // 1. Rate Limiter Anti-Flood
+  const rateCheck = rateLimiter.canSubmit();
+  if (!rateCheck.allowed) {
+    attackMonitor.reportIncident(
+      'flood_attack',
+      `Tentativa de envio bloqueada por rate limiting: ${rateCheck.reason}`,
+      'medium'
+    );
+    throw new Error(rateCheck.reason || 'Envio muito frequente. Aguarde alguns segundos.');
+  }
+
+  // 2. Validação estrita de Coordenadas Geográficas
+  if (!validateCoordinates(review.coords.lat, review.coords.lng)) {
+    attackMonitor.reportIncident(
+      'coord_tampering',
+      `Coordenadas geograficas invalidas detectadas: lat=${review.coords.lat}, lng=${review.coords.lng}`,
+      'high'
+    );
+    throw new Error('Coordenadas geográficas inválidas.');
+  }
+
+  // 3. Sanitização contra XSS e Content Injection
+  const sanitizedMessage = sanitizeInput(review.message);
+  if (!sanitizedMessage.isValid) {
+    attackMonitor.reportIncident(
+      'xss_probe',
+      `Injecao de conteudo malicioso bloqueada no recado: ameaca detectada [${sanitizedMessage.threatDetected}]`,
+      'critical'
+    );
+    throw new Error('Conteúdo não permitido detectado no texto.');
+  }
+
+  const sanitizedStreet = sanitizeInput(review.streetName, 150);
+  const cleanMessage = sanitizedMessage.sanitizedText || (review.feltSafe ? 'Trecho tranquilo e seguro.' : 'Atenção redobrada neste trecho.');
+  const cleanStreet = sanitizedStreet.sanitizedText || review.streetName;
+
+  // 4. Gravação no Supabase (se configurado)
   if (isSupabaseConfigured && supabase) {
     try {
       const { error } = await supabase.from('guardian_tips').insert([
         {
           author_name: authorName,
           author_level: authorLevel,
-          street_name: review.streetName,
+          street_name: cleanStreet,
           latitude: review.coords.lat,
           longitude: review.coords.lng,
-          tags: review.tags,
-          message: review.message || (review.feltSafe ? 'Trecho tranquilo e seguro.' : 'Atenção redobrada neste trecho.'),
+          tags: review.tags.map(t => sanitizeInput(t, 50).sanitizedText),
+          message: cleanMessage,
           felt_safe: review.feltSafe,
           thanks_count: 0,
           is_urgent: Boolean(review.alertType)
@@ -131,15 +170,18 @@ export async function sendStreetReview(
     }
   }
 
+  // Registra envio bem-sucedido no rate limiter
+  rateLimiter.recordSubmission();
+
   // Se a usuária reportou um alerta urgente, grava também na tabela de alertas comunitários
   if (review.alertType) {
     await sendCommunityAlert({
       id: `alert-${Date.now()}`,
       type: review.alertType,
-      title: review.message || 'Ponto de atenção reportado',
-      streetName: review.streetName,
+      title: cleanMessage.substring(0, 80) || 'Ponto de atenção reportado',
+      streetName: cleanStreet,
       coords: review.coords,
-      description: review.message || 'Relato recente enviado por usuária.',
+      description: cleanMessage,
       createdAt: 'Agora mesmo',
       upvotes: 1,
       isActive: true
@@ -149,18 +191,30 @@ export async function sendStreetReview(
   return true;
 }
 
-// 5. Salva um Alerta Urgente da Comunidade
+// 5. Salva um Alerta Urgente da Comunidade com Proteção
 export async function sendCommunityAlert(alert: CommunityAlert): Promise<boolean> {
+  const sanitizedTitle = sanitizeInput(alert.title, 120);
+  const sanitizedDesc = sanitizeInput(alert.description, 400);
+
+  if (!sanitizedTitle.isValid || !sanitizedDesc.isValid) {
+    attackMonitor.reportIncident(
+      'xss_probe',
+      'Tentativa de injeção em alerta comunitário bloqueada.',
+      'critical'
+    );
+    return false;
+  }
+
   if (isSupabaseConfigured && supabase) {
     try {
       await supabase.from('community_alerts').insert([
         {
           type: alert.type,
-          title: alert.title,
-          street_name: alert.streetName,
+          title: sanitizedTitle.sanitizedText,
+          street_name: sanitizeInput(alert.streetName, 150).sanitizedText,
           latitude: alert.coords.lat,
           longitude: alert.coords.lng,
-          description: alert.description,
+          description: sanitizedDesc.sanitizedText,
           is_active: true
         }
       ]);

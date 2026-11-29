@@ -1,4 +1,4 @@
-import { Shield, PhoneCall, PhoneForwarded, Sparkles } from 'lucide-react';
+import { Shield, PhoneCall, PhoneForwarded, Sparkles, ShieldCheck } from 'lucide-react';
 import type { GuardianStats } from '../types';
 
 interface HeaderProps {
@@ -7,6 +7,7 @@ interface HeaderProps {
   onOpenSOSModal: () => void;
   onOpenFakeCallModal: () => void;
   onOpenWelcomeModal?: () => void;
+  onOpenSecurityModal?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -14,7 +15,8 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenGuardianModal,
   onOpenSOSModal,
   onOpenFakeCallModal,
-  onOpenWelcomeModal
+  onOpenWelcomeModal,
+  onOpenSecurityModal
 }) => {
   return (
     <header className="bg-slate-950/80 backdrop-blur-lg border-b border-slate-900 sticky top-0 z-40 px-4 py-2.5 flex items-center justify-between">
@@ -35,6 +37,17 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Ações Rápidas em Pílula */}
       <div className="flex items-center gap-1.5">
+        {/* Monitor de Segurança Anti-Ataques */}
+        {onOpenSecurityModal && (
+          <button
+            onClick={onOpenSecurityModal}
+            className="p-1.5 rounded-full bg-slate-900 text-slate-400 hover:text-emerald-400 border border-slate-800 transition active:scale-95"
+            title="Defesa Ativa & Monitor de Ataques"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+          </button>
+        )}
+
         {/* Pitch / Como Funciona */}
         {onOpenWelcomeModal && (
           <button

@@ -12,6 +12,7 @@ import { GuardianFeedModal } from './components/GuardianFeedModal';
 import { ActiveNavigationOverlay } from './components/ActiveNavigationOverlay';
 import { WelcomeOnboardingModal } from './components/WelcomeOnboardingModal';
 import { LiveMonitorView } from './components/LiveMonitorView';
+import { SecurityMonitorModal } from './components/SecurityMonitorModal';
 
 import type {
   LocationPoint,
@@ -76,6 +77,7 @@ export function App() {
   const [isSOSModalOpen, setIsSOSModalOpen] = useState(false);
   const [isFakeCallModalOpen, setIsFakeCallModalOpen] = useState(false);
   const [isFeedModalOpen, setIsFeedModalOpen] = useState(false);
+  const [isSecurityModalOpen, setIsSecurityModalOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState<boolean>(() => !localStorage.getItem('rs_welcomed'));
   const [isMonitorMode, setIsMonitorMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -247,6 +249,7 @@ export function App() {
         onOpenSOSModal={() => setIsSOSModalOpen(true)}
         onOpenFakeCallModal={() => setIsFakeCallModalOpen(true)}
         onOpenWelcomeModal={() => setShowWelcome(true)}
+        onOpenSecurityModal={() => setIsSecurityModalOpen(true)}
       />
 
       {/* 2. Área do Mapa e Painéis Flutuantes */}
@@ -353,6 +356,11 @@ export function App() {
           setShowWelcome(false);
           localStorage.setItem('rs_welcomed', 'true');
         }}
+      />
+
+      <SecurityMonitorModal
+        isOpen={isSecurityModalOpen}
+        onClose={() => setIsSecurityModalOpen(false)}
       />
     </div>
   );
