@@ -51,19 +51,19 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
   };
 
   return (
-    <div className="bg-slate-900/95 backdrop-blur-xl border border-slate-800 rounded-2xl p-3.5 shadow-2xl relative z-10 transition-all">
+    <div className="bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl p-3.5 shadow-xl shadow-slate-200/60 relative z-10 transition-all text-slate-800">
       <div className="flex items-center gap-2">
         {/* Indicadores Visuais da Rota */}
         <div className="flex flex-col items-center justify-between py-1 self-stretch">
-          <div className="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" />
-          <div className="w-0.5 flex-1 bg-slate-700 my-1 border-dashed border-l border-slate-600" />
-          <div className="w-3 h-3 rounded-full bg-brand-500 ring-4 ring-brand-500/20" />
+          <div className="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
+          <div className="w-0.5 flex-1 bg-slate-200 my-1 border-dashed border-l border-slate-300" />
+          <div className="w-3 h-3 rounded-full bg-brand-500 ring-4 ring-brand-100" />
         </div>
 
-        {/* Inputs de Origem e Destino */}
+        {/* Inputs de Origem e Destino com Bordas Bem Arredondadas */}
         <div className="flex-1 space-y-2">
           {/* Origem */}
-          <div className="flex items-center justify-between bg-slate-950/70 border border-slate-800 hover:border-emerald-500/50 rounded-xl px-3 py-2 text-xs transition cursor-pointer">
+          <div className="flex items-center justify-between bg-slate-50/90 border border-slate-200 hover:border-emerald-400 rounded-full px-3.5 py-1.5 text-xs transition cursor-pointer shadow-sm">
             <div
               className="flex items-center gap-2 min-w-0 flex-1"
               onClick={() => {
@@ -71,15 +71,15 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
                 setSearchQuery('');
               }}
             >
-              <span className="text-emerald-400 font-semibold shrink-0">De:</span>
-              <span className="text-slate-200 truncate font-medium">{origin.name}</span>
+              <span className="text-emerald-600 font-bold shrink-0">De:</span>
+              <span className="text-slate-800 truncate font-semibold">{origin.name}</span>
             </div>
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 onUseCurrentLocation();
               }}
-              className="text-emerald-400 hover:text-emerald-300 flex items-center gap-1 text-[11px] font-semibold shrink-0 ml-1 transition bg-emerald-500/10 px-2 py-0.5 rounded-lg border border-emerald-500/20"
+              className="text-emerald-700 hover:text-emerald-800 flex items-center gap-1 text-[11px] font-bold shrink-0 ml-1 transition bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1 rounded-full border border-emerald-300/60"
               title="Usar minha localização GPS"
             >
               <Navigation className="w-3 h-3" />
@@ -94,11 +94,11 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
                 setActiveSearchMode('destination');
                 setSearchQuery('');
               }}
-              className="flex items-center justify-between bg-slate-950/70 border border-brand-500/40 hover:border-brand-500/70 rounded-xl px-3 py-2 text-xs cursor-pointer transition"
+              className="flex items-center justify-between bg-slate-50/90 border border-brand-300 hover:border-brand-500 rounded-full px-3.5 py-1.5 text-xs cursor-pointer transition shadow-sm"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-brand-400 font-semibold shrink-0">Para:</span>
-                <span className="text-white truncate font-medium">
+                <span className="text-brand-600 font-bold shrink-0">Para:</span>
+                <span className="text-slate-800 truncate font-semibold">
                   {destination ? destination.name : 'Onde você quer chegar com segurança?'}
                 </span>
               </div>
@@ -107,10 +107,10 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
           </div>
         </div>
 
-        {/* Botão Inverter Origem e Destino */}
+        {/* Botão Inverter Origem e Destino Arredondado */}
         <button
           onClick={onSwapLocations}
-          className="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white transition active:rotate-180 duration-200"
+          className="p-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition active:rotate-180 duration-200 shadow-sm border border-slate-200"
           title="Inverter rota"
         >
           <ArrowUpDown className="w-4 h-4" />
@@ -119,9 +119,9 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
 
       {/* Caixa de Busca com Autocomplete */}
       {activeSearchMode && (
-        <div className="mt-3 pt-3 border-t border-slate-800/80 animate-in fade-in duration-150">
-          <div className="flex items-center gap-2 bg-slate-950 border border-brand-500/50 rounded-xl px-3 py-2 text-xs">
-            <Search className="w-4 h-4 text-brand-400 shrink-0" />
+        <div className="mt-3 pt-3 border-t border-slate-100 animate-in fade-in duration-150">
+          <div className="flex items-center gap-2 bg-slate-50 border border-brand-400 rounded-full px-3.5 py-2 text-xs">
+            <Search className="w-4 h-4 text-brand-600 shrink-0" />
             <input
               type="text"
               autoFocus
@@ -132,7 +132,7 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
               }
               value={searchQuery}
               onChange={(e) => handleSearch(e.target.value)}
-              className="bg-transparent text-white w-full outline-none placeholder:text-slate-500"
+              className="bg-transparent text-slate-800 w-full outline-none placeholder:text-slate-400 font-medium"
             />
             <button
               onClick={() => {
@@ -140,15 +140,15 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
                 setSearchQuery('');
                 setSearchResults([]);
               }}
-              className="text-xs text-slate-400 hover:text-white p-1"
+              className="text-xs text-slate-400 hover:text-slate-700 p-1 rounded-full"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {isLoadingSearch && (
-            <p className="text-xs text-brand-400 py-2.5 text-center animate-pulse">
-              🔍 Mapeando rotas seguras e vias iluminadas...
+            <p className="text-xs text-brand-600 py-2.5 text-center animate-pulse font-medium">
+              🔍 Mapeando vias iluminadas e rotas seguras...
             </p>
           )}
 
@@ -158,12 +158,12 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
                 <button
                   key={loc.id}
                   onClick={() => handleSelectLocation(loc)}
-                  className="w-full text-left p-2 rounded-lg bg-slate-800/50 hover:bg-slate-800 text-xs text-slate-200 flex items-start gap-2 transition"
+                  className="w-full text-left p-2.5 rounded-2xl bg-slate-50 hover:bg-violet-50 text-xs text-slate-800 flex items-start gap-2.5 transition border border-transparent hover:border-violet-200"
                 >
-                  <MapPin className="w-3.5 h-3.5 text-brand-400 shrink-0 mt-0.5" />
+                  <MapPin className="w-3.5 h-3.5 text-brand-600 shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <p className="font-semibold text-white truncate">{loc.name}</p>
-                    <p className="text-[11px] text-slate-400 truncate">{loc.address}</p>
+                    <p className="font-bold text-slate-900 truncate">{loc.name}</p>
+                    <p className="text-[11px] text-slate-500 truncate">{loc.address}</p>
                   </div>
                 </button>
               ))}
@@ -172,21 +172,21 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
         </div>
       )}
 
-      {/* Atalhos Rápidos */}
+      {/* Atalhos Rápidos com Formato Pílula Arredondada */}
       {!activeSearchMode && (
-        <div className="mt-2.5 pt-2 border-t border-slate-800/60 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
-            <Compass className="w-3 h-3 text-brand-400" />
+        <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
+            <Compass className="w-3 h-3 text-brand-600" />
             Atalhos:
           </span>
           {quickLocations.map((loc) => (
             <button
               key={loc.id}
               onClick={() => onSelectDestination(loc)}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition border ${
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition border ${
                 destination.id === loc.id
-                  ? 'bg-brand-500/20 text-brand-300 border-brand-500/40'
-                  : 'bg-slate-800/60 text-slate-300 hover:bg-slate-800 border-slate-700/50'
+                  ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200/80'
               }`}
             >
               {loc.name}

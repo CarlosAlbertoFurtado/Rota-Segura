@@ -50,45 +50,45 @@ Acompanhe meus passos ao vivo pelo Link do Anjo: ${currentUrl}`;
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-800 w-full max-w-md rounded-3xl p-5 shadow-2xl relative space-y-4">
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200">
+      <div className="bg-white border border-slate-200 w-full max-w-md rounded-[28px] p-5 shadow-2xl relative space-y-4 text-slate-800">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-full bg-slate-800/80"
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-full bg-slate-100 hover:bg-slate-200 transition"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4 h-4" />
         </button>
 
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+        <div className="flex items-center gap-2.5">
+          <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center ring-4 ring-emerald-50">
             <Share2 className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-extrabold text-base text-white">Link do Anjo da Guarda</h3>
-            <p className="text-xs text-slate-400">Avise amigos e familiares em 1 toque</p>
+            <h3 className="font-extrabold text-base text-slate-900">Link do Anjo da Guarda</h3>
+            <p className="text-xs text-slate-500">Avise amigos e familiares em 1 toque</p>
           </div>
         </div>
 
-        <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-xs space-y-2 text-slate-300">
-          <div className="flex items-center justify-between border-b border-slate-800/80 pb-2">
-            <span className="font-bold text-white flex items-center gap-1.5">
+        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-2 text-slate-700">
+          <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
+            <span className="font-bold text-slate-900 flex items-center gap-1.5">
               <span>🛡️ Rota Ativa:</span>
-              <span className="text-brand-400">{selectedRoute.title}</span>
+              <span className="text-brand-600 font-extrabold">{selectedRoute.title}</span>
             </span>
-            <span className="text-emerald-400 font-bold bg-emerald-500/20 px-2 py-0.5 rounded-full text-[10px]">
+            <span className="text-emerald-800 font-extrabold bg-emerald-100 px-2.5 py-0.5 rounded-full text-[10px] border border-emerald-200">
               {selectedRoute.safetyScore}% Seguro
             </span>
           </div>
 
-          <p className="text-[11px] text-slate-400">
-            De <strong className="text-white">{origin.name}</strong> até{' '}
-            <strong className="text-white">{destination.name}</strong> ({selectedRoute.durationMinutes} min de caminhada).
+          <p className="text-[11px] text-slate-600 font-medium">
+            De <strong className="text-slate-900">{origin.name}</strong> até{' '}
+            <strong className="text-slate-900">{destination.name}</strong> ({selectedRoute.durationMinutes} min de caminhada).
           </p>
         </div>
 
         <button
           onClick={handleShareWhatsApp}
-          className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition flex items-center justify-center gap-2 text-sm"
+          className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-full shadow-lg shadow-emerald-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2 text-sm"
         >
           <MessageSquare className="w-4 h-4 fill-current" />
           <span>Enviar Rota no WhatsApp</span>
@@ -97,9 +97,9 @@ Acompanhe meus passos ao vivo pelo Link do Anjo: ${currentUrl}`;
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={handleCopy}
-            className="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 rounded-xl border border-slate-700 transition flex items-center justify-center gap-2 text-xs"
+            className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-full border border-slate-200 transition flex items-center justify-center gap-2 text-xs"
           >
-            {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+            {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
             <span>{copied ? 'Copiado!' : 'Copiar Texto'}</span>
           </button>
 
@@ -109,10 +109,10 @@ Acompanhe meus passos ao vivo pelo Link do Anjo: ${currentUrl}`;
                 onClose();
                 onPreviewMonitor();
               }}
-              className="w-full bg-indigo-950/80 hover:bg-indigo-900 text-indigo-300 hover:text-white font-bold py-2.5 rounded-xl border border-indigo-700/60 transition flex items-center justify-center gap-1.5 text-xs"
+              className="w-full bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold py-2.5 rounded-full border border-violet-200 transition flex items-center justify-center gap-1.5 text-xs shadow-xs"
               title="Veja a tela exatamente como seu amigo/familiar verá"
             >
-              <Eye className="w-4 h-4" />
+              <Eye className="w-4 h-4 text-brand-600" />
               <span>Ver Tela do Anjo</span>
             </button>
           )}
