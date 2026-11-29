@@ -247,7 +247,6 @@ export function App() {
         stats={guardianStats}
         onOpenGuardianModal={() => setIsGuardianModalOpen(true)}
         onOpenSOSModal={() => setIsSOSModalOpen(true)}
-        onOpenFakeCallModal={() => setIsFakeCallModalOpen(true)}
         onOpenWelcomeModal={() => setShowWelcome(true)}
         onOpenSecurityModal={() => setIsSecurityModalOpen(true)}
       />
