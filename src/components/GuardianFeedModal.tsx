@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, MessageSquareHeart, Heart, Sparkles, Plus } from 'lucide-react';
+import { X, MessageSquareHeart, Heart, Users, Plus } from 'lucide-react';
 import type { GuardianTip } from '../types';
 
 interface GuardianFeedModalProps {
@@ -102,8 +102,8 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                 {/* Rodapé do Card com Agradecimento */}
                 <div className="flex items-center justify-between pt-2.5 mt-1 border-t border-slate-200/60">
                   <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-amber-500" />
-                    Ajudou outras mulheres
+                    <Users className="w-3 h-3 text-slate-400" />
+                    Dica verificada pela rede
                   </span>
 
                   <button

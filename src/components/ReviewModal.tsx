@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Sparkles, HeartHandshake, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { X, Send, HeartHandshake, CheckCircle2, ShieldAlert } from 'lucide-react';
 import type { SafetyReviewInput, AlertType } from '../types';
 
 interface ReviewModalProps {
@@ -78,9 +78,9 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
             <p className="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed font-medium">
               Mulheres que pesquisarem esse caminho hoje vão ler sua dica e saber exatamente por qual calçada passar.
             </p>
-            <div className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-200">
-              <Sparkles className="w-4 h-4 text-amber-500" />
-              <span>+20 Pontos de Guardiã conquistados</span>
+            <div className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 px-3.5 py-1.5 rounded-full text-xs font-bold border border-emerald-200">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Dica salva na rede de proteção</span>
             </div>
           </div>
         ) : (
@@ -204,10 +204,10 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
             {/* Botão de Envio em Pílula Completa */}
             <button
               type="submit"
-              className="w-full bg-brand-600 hover:bg-brand-500 text-white font-extrabold py-3.5 rounded-full shadow-lg shadow-brand-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2 text-xs"
+              className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-full shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2 text-xs"
             >
-              <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>Publicar Dica para as Mulheres (+20 pts)</span>
+              <Send className="w-3.5 h-3.5" />
+              <span>Publicar Dica</span>
             </button>
           </form>
         )}

@@ -1,4 +1,4 @@
-import { X, Shield, Users, HeartHandshake, Sparkles } from 'lucide-react';
+import { X, Shield, Users, HeartHandshake, Check } from 'lucide-react';
 
 interface WelcomeOnboardingModalProps {
   isOpen: boolean;
@@ -12,8 +12,8 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-300">
-      <div className="bg-white border border-slate-200 w-full max-w-sm rounded-[32px] p-6 shadow-2xl relative text-center space-y-4 text-slate-800">
+    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+      <div className="bg-white border border-slate-200 w-full max-w-sm rounded-3xl p-6 shadow-2xl relative text-center space-y-4 text-slate-800">
         {/* Fechar */}
         <button
           onClick={onClose}
@@ -22,59 +22,59 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
           <X className="w-4 h-4" />
         </button>
 
-        {/* Ícone Vibrante Arredondado */}
-        <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-brand-600 to-indigo-600 text-white flex items-center justify-center mx-auto shadow-xl shadow-brand-500/30 ring-8 ring-brand-50">
-          <Shield className="w-8 h-8" />
+        {/* Ícone */}
+        <div className="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto shadow-md">
+          <Shield className="w-7 h-7 text-emerald-400" />
         </div>
 
-        {/* Título & Mensagem de Sororidade */}
+        {/* Título */}
         <div className="space-y-1">
-          <h3 className="font-extrabold text-lg text-slate-900">Bem-vinda ao Rota Segura</h3>
-          <p className="text-xs text-brand-600 font-bold">
-            Você nunca mais vai voltar para casa sozinha.
+          <h3 className="font-extrabold text-base text-slate-900">Sobre o Rota Segura</h3>
+          <p className="text-xs text-slate-500 font-medium">
+            Rede colaborativa de rotas iluminadas e seguras.
           </p>
         </div>
 
         {/* 3 Pilares Rápidos */}
-        <div className="space-y-2.5 text-left text-xs text-slate-700 py-1">
-          <div className="flex items-start gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
-            <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
-              <Shield className="w-4 h-4" />
+        <div className="space-y-2 text-left text-xs text-slate-700 py-1">
+          <div className="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
+            <div className="p-1 rounded-xl bg-emerald-100 text-emerald-700 shrink-0 mt-0.5">
+              <Shield className="w-3.5 h-3.5" />
             </div>
             <div>
-              <p className="font-extrabold text-slate-900">Caminhos Iluminados</p>
-              <p className="text-[11px] text-slate-500 font-medium leading-relaxed">Rotas que priorizam luz de LED e comércios 24h abertos.</p>
+              <p className="font-bold text-slate-900">Vias Iluminadas</p>
+              <p className="text-[11px] text-slate-500">Trajetos que priorizam luz pública ativa e comércios 24h.</p>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
-            <div className="p-1.5 rounded-xl bg-brand-100 text-brand-700 shrink-0">
-              <Users className="w-4 h-4" />
+          <div className="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
+            <div className="p-1 rounded-xl bg-slate-200 text-slate-700 shrink-0 mt-0.5">
+              <Users className="w-3.5 h-3.5" />
             </div>
             <div>
-              <p className="font-extrabold text-slate-900">Mural de Guardiãs</p>
-              <p className="text-[11px] text-slate-500 font-medium leading-relaxed">Dicas reais de mulheres que acabaram de passar na rua.</p>
+              <p className="font-bold text-slate-900">Informações Colaborativas</p>
+              <p className="text-[11px] text-slate-500">Alertas e avisos práticos de quem passou pela rua recentemente.</p>
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
-            <div className="p-1.5 rounded-xl bg-amber-100 text-amber-700 shrink-0">
-              <HeartHandshake className="w-4 h-4" />
+          <div className="flex items-start gap-2.5 bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
+            <div className="p-1 rounded-xl bg-slate-200 text-slate-700 shrink-0 mt-0.5">
+              <HeartHandshake className="w-3.5 h-3.5" />
             </div>
             <div>
-              <p className="font-extrabold text-slate-900">Link do Anjo & Socorro</p>
-              <p className="text-[11px] text-slate-500 font-medium leading-relaxed">Compartilhe seus passos ao vivo e acesse linhas de emergência.</p>
+              <p className="font-bold text-slate-900">Acompanhamento e Contatos de Ajuda</p>
+              <p className="text-[11px] text-slate-500">Envie seu link ao vivo para amigos e ligue direto para a polícia.</p>
             </div>
           </div>
         </div>
 
-        {/* Botão de Entrada em Pílula Completa */}
+        {/* Botão de Fechar */}
         <button
           onClick={onClose}
-          className="w-full bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-extrabold py-3.5 rounded-full shadow-lg shadow-brand-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2 text-xs"
+          className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-full transition flex items-center justify-center gap-2 text-xs"
         >
-          <Sparkles className="w-4 h-4 text-amber-300" />
-          <span>Fazer Parte da Rede de Proteção</span>
+          <Check className="w-4 h-4 text-emerald-400" />
+          <span>Entendi e Quero Navegar</span>
         </button>
       </div>
     </div>

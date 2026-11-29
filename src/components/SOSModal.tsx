@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, PhoneCall, Volume2, ShieldAlert, HeartHandshake, Flame, Cross, Shield } from 'lucide-react';
+import { X, PhoneCall, Volume2, ShieldAlert, HeartHandshake, LifeBuoy, Cross, Shield } from 'lucide-react';
 
 interface SOSModalProps {
   isOpen: boolean;
@@ -34,7 +34,7 @@ const EMERGENCY_CONTACTS: EmergencyContact[] = [
     name: 'Bombeiros & Resgate',
     description: 'Resgate, primeiros socorros, acidentes e emergências físicas',
     bgColor: 'bg-amber-600 hover:bg-amber-500 shadow-amber-500/25 text-white',
-    icon: Flame
+    icon: LifeBuoy
   },
   {
     number: '192',

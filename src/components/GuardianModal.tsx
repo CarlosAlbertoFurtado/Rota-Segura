@@ -1,4 +1,4 @@
-import { X, Award, Shield, Heart, Sparkles, Star } from 'lucide-react';
+import { X, Award, Shield, Heart, ShieldCheck, Star } from 'lucide-react';
 import type { GuardianStats } from '../types';
 
 interface GuardianModalProps {
@@ -41,7 +41,7 @@ export const GuardianModal: React.FC<GuardianModalProps> = ({
             <p className="text-[11px] text-slate-500 font-semibold">Mulheres protegidas</p>
           </div>
           <div className="bg-slate-50 border border-slate-200/80 p-3 rounded-2xl text-center">
-            <Sparkles className="w-5 h-5 text-amber-500 mx-auto mb-1" />
+            <ShieldCheck className="w-5 h-5 text-emerald-600 mx-auto mb-1" />
             <p className="text-2xl font-black text-amber-600">{stats.score}</p>
             <p className="text-[11px] text-slate-500 font-semibold">Pontos de Guardiã</p>
           </div>

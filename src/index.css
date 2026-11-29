@@ -19,7 +19,7 @@
 
 /* Renderização nítida e limpa das vias */
 .leaflet-tile {
-  filter: saturate(1.1) contrast(1.02);
+  /* Mantém renderização natural e nítida das fontes e vias */
 }
 
 .leaflet-popup-content-wrapper {
@@ -39,13 +39,16 @@
   width: 5px;
   height: 5px;
 }
+
 ::-webkit-scrollbar-track {
   background: rgba(241, 245, 249, 0.8);
 }
+
 ::-webkit-scrollbar-thumb {
   background: rgba(139, 92, 246, 0.35);
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(139, 92, 246, 0.6);
 }

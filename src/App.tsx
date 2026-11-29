@@ -98,7 +98,7 @@ export function App() {
   const [isSOSModalOpen, setIsSOSModalOpen] = useState(false);
   const [isFeedModalOpen, setIsFeedModalOpen] = useState(false);
   const [isSecurityModalOpen, setIsSecurityModalOpen] = useState(false);
-  const [showWelcome, setShowWelcome] = useState<boolean>(() => !localStorage.getItem('rs_welcomed'));
+  const [showWelcome, setShowWelcome] = useState<boolean>(false);
   const [isMonitorMode, setIsMonitorMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);

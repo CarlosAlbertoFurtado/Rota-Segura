@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { Layers } from 'lucide-react';
 import type { RouteOption, SafeHaven, CommunityAlert, Coordinates } from '../types';
 
 interface InteractiveMapProps {
@@ -15,88 +16,136 @@ interface InteractiveMapProps {
   isNavigating?: boolean;
 }
 
-const createSvgIcon = (bgColor: string, svgContent: string) => {
+// Provedores de mapas modernos, limpos e 100% gratuitos (sem chave de API)
+const MAP_THEMES = {
+  voyager: {
+    id: 'voyager',
+    name: 'Ruas Claras',
+    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+    attribution: '&copy; OpenStreetMap &copy; CARTO'
+  },
+  positron: {
+    id: 'positron',
+    name: 'Minimalista',
+    url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+    attribution: '&copy; OpenStreetMap &copy; CARTO'
+  }
+};
+
+const createMarkerIcon = (bgColor: string, svgContent: string, size = 26) => {
+  const half = size / 2;
   return L.divIcon({
     className: 'custom-leaflet-marker',
     html: `
       <div style="
         background-color: ${bgColor};
-        width: 32px;
-        height: 32px;
+        width: ${size}px;
+        height: ${size}px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.18);
-        border: 2.5px solid white;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+        border: 2px solid white;
         color: white;
       ">
         ${svgContent}
       </div>
     `,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
-    popupAnchor: [0, -18]
+    iconSize: [size, size],
+    iconAnchor: [half, half],
+    popupAnchor: [0, -half - 2]
   });
 };
 
-// Ícones minimalistas sem emojis (padrão SVG vetorial limpo)
-const originIcon = createSvgIcon(
-  '#10b981',
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="6" fill="currentColor"/></svg>'
+// Marcadores discretos e vetoriais (SVG limpo, sem emojis)
+const originIcon = createMarkerIcon(
+  '#059669',
+  '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>',
+  22
 );
 
-const destinationIcon = createSvgIcon(
-  '#7c3aed',
-  '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>'
-);
+const destinationIcon = L.divIcon({
+  className: 'destination-marker',
+  html: `
+    <div style="display: flex; flex-direction: column; align-items: center;">
+      <div style="
+        background: #4f46e5;
+        color: white;
+        width: 28px;
+        height: 28px;
+        border-radius: 50% 50% 50% 0;
+        transform: rotate(-45deg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid white;
+        box-shadow: 0 3px 8px rgba(79, 70, 229, 0.4);
+      ">
+        <svg style="transform: rotate(45deg);" width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="12" cy="12" r="4"/>
+        </svg>
+      </div>
+    </div>
+  `,
+  iconSize: [28, 28],
+  iconAnchor: [14, 28],
+  popupAnchor: [0, -28]
+});
 
-const pharmacyIcon = createSvgIcon(
+const pharmacyIcon = createMarkerIcon(
   '#0284c7',
-  '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 10.5h-5.5V5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v5.5H5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h5.5V19c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-5.5H19c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5z"/></svg>'
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 10.5h-5.5V5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v5.5H5c-.83 0-1.5.67-1.5 1.5s.67 1.5 1.5 1.5h5.5V19c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5v-5.5H19c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5z"/></svg>',
+  24
 );
 
-const gasStationIcon = createSvgIcon(
+const gasStationIcon = createMarkerIcon(
   '#d97706',
-  '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19.77 7.23l.01-.01-3.72-3.72L15 4.56l2.11 2.11c-.94.36-1.61 1.26-1.61 2.33 0 1.38 1.12 2.5 2.5 2.5.36 0 .69-.08 1-.21v7.21c0 .55-.45 1-1 1s-1-.45-1-1V14c0-1.1-.9-2-2-2h-1V5c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v16h10v-7.5h1.5v5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V9c0-.69-.28-1.32-.73-1.77zM12 10H6V5h6v5z"/></svg>'
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 10H6V5h6v5zm.77-2.77l-3.72-3.72L15 4.56l2.11 2.11c-.94.36-1.61 1.26-1.61 2.33 0 1.38 1.12 2.5 2.5 2.5.36 0 .69-.08 1-.21v7.21c0 .55-.45 1-1 1s-1-.45-1-1V14c0-1.1-.9-2-2-2h-1V5c0-1.1-.9-2-2-2H6c-1.1 0-2 .9-2 2v16h10v-7.5h1.5v5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V9c0-.69-.28-1.32-.73-1.77z"/></svg>',
+  24
 );
 
-const policeIcon = createSvgIcon(
+const policeIcon = createMarkerIcon(
   '#2563eb',
-  '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>'
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>',
+  24
 );
 
-const verifiedPartnerIcon = createSvgIcon(
+const verifiedPartnerIcon = createMarkerIcon(
   '#7c3aed',
-  '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2z"/></svg>'
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2z"/></svg>',
+  24
 );
 
-const alertLightingIcon = createSvgIcon(
+const alertLightingIcon = createMarkerIcon(
   '#dc2626',
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18h6m-4 4h2m-7-12a6 6 0 1 1 12 0c0 3-2 4-2 6H8c0-2-2-3-2-6z"/></svg>'
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18h6m-4 4h2m-7-12a6 6 0 1 1 12 0c0 3-2 4-2 6H8c0-2-2-3-2-6z"/></svg>',
+  22
 );
 
-const alertHarassmentIcon = createSvgIcon(
+const alertHarassmentIcon = createMarkerIcon(
   '#b91c1c',
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>'
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>',
+  22
 );
 
-const alertGeneralIcon = createSvgIcon(
+const alertGeneralIcon = createMarkerIcon(
   '#ea580c',
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>'
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>',
+  22
 );
 
-// Marcador dinâmico de localização da usuária ao vivo (Bolinha verde pulsante do GPS)
+// Ponto verde sutil de GPS real do usuário
 const liveUserIcon = L.divIcon({
   className: 'live-user-marker',
   html: `
-    <div style="position: relative; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;">
-      <div style="position: absolute; inset: -10px; background: rgba(16, 185, 129, 0.35); border-radius: 50%; animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;"></div>
-      <div style="position: absolute; inset: 0; background: #10b981; border: 3.5px solid white; border-radius: 50%; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.6);"></div>
+    <div style="position: relative; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;">
+      <div style="position: absolute; inset: -4px; background: rgba(16, 185, 129, 0.25); border-radius: 50%;"></div>
+      <div style="position: absolute; inset: 0; background: #10b981; border: 2.5px solid white; border-radius: 50%; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.5);"></div>
     </div>
   `,
-  iconSize: [26, 26],
-  iconAnchor: [13, 13]
+  iconSize: [20, 20],
+  iconAnchor: [10, 10]
 });
 
 const AutoZoom: React.FC<{ coordinates: [number, number][] }> = ({ coordinates }) => {
@@ -105,14 +154,14 @@ const AutoZoom: React.FC<{ coordinates: [number, number][] }> = ({ coordinates }
   useEffect(() => {
     if (coordinates && coordinates.length > 1) {
       const bounds = L.latLngBounds(coordinates.map(([lat, lng]) => [lat, lng]));
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 16 });
+      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
     }
   }, [coordinates, map]);
 
   return null;
 };
 
-// Segue a bolinha do GPS suavemente durante a caminhada
+// Segue a posição do GPS durante a navegação
 const FollowUserLocation: React.FC<{ userLocation?: Coordinates | null; isNavigating?: boolean }> = ({
   userLocation,
   isNavigating
@@ -139,9 +188,12 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   userLocation,
   isNavigating
 }) => {
+  const [mapTheme, setMapTheme] = useState<'voyager' | 'positron'>('voyager');
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
   const centerLat = userLocation ? userLocation.lat : originCoords ? originCoords.lat : -23.5583;
   const centerLng = userLocation ? userLocation.lng : originCoords ? originCoords.lng : -46.6601;
+
+  const currentTheme = MAP_THEMES[mapTheme];
 
   const getSafeHavenIcon = (type: SafeHaven['type']) => {
     switch (type) {
@@ -171,8 +223,11 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         className="w-full h-full"
       >
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          key={mapTheme}
+          attribution={currentTheme.attribution}
+          url={currentTheme.url}
+          subdomains="abcd"
+          maxZoom={20}
         />
 
         {selectedRoute && !isNavigating && (
@@ -188,10 +243,10 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
               key={route.id}
               positions={route.coordinates}
               pathOptions={{
-                color: route.color,
+                color: '#94a3b8',
                 weight: 4,
-                opacity: 0.4,
-                dashArray: '6, 8'
+                opacity: 0.5,
+                dashArray: '4, 8'
               }}
               eventHandlers={{
                 click: () => onSelectRoute(route.id)
@@ -201,19 +256,21 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
 
         {selectedRoute && (
           <>
+            {/* Contorno branco nítido (casing de alta legibilidade) */}
             <Polyline
               positions={selectedRoute.coordinates}
               pathOptions={{
-                color: selectedRoute.color,
-                weight: 12,
-                opacity: 0.25
+                color: '#ffffff',
+                weight: 9,
+                opacity: 0.95
               }}
             />
+            {/* Traçado principal da rota */}
             <Polyline
               positions={selectedRoute.coordinates}
               pathOptions={{
                 color: selectedRoute.color,
-                weight: 6,
+                weight: 5,
                 opacity: 1
               }}
             />
@@ -308,6 +365,18 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           </Marker>
         ))}
       </MapContainer>
+
+      {/* Seletor Discreto de Camada do Mapa (Voyager / Positron) */}
+      {!isNavigating && (
+        <button
+          onClick={() => setMapTheme(prev => (prev === 'voyager' ? 'positron' : 'voyager'))}
+          className="absolute top-20 right-3.5 z-[400] bg-white/90 hover:bg-white text-slate-700 hover:text-slate-900 border border-slate-200/90 shadow-md backdrop-blur-md px-2.5 py-1.5 rounded-full text-[11px] font-semibold flex items-center gap-1.5 transition active:scale-95"
+          title="Alternar estilo do mapa"
+        >
+          <Layers className="w-3.5 h-3.5 text-slate-500" />
+          <span>{mapTheme === 'voyager' ? 'Ruas Claras' : 'Minimalista'}</span>
+        </button>
+      )}
     </div>
   );
 };
