@@ -148,7 +148,7 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
 
           {isLoadingSearch && (
             <p className="text-xs text-brand-600 py-2.5 text-center animate-pulse font-medium">
-              🔍 Mapeando vias iluminadas e rotas seguras...
+              Mapeando vias iluminadas e rotas seguras...
             </p>
           )}
 
@@ -183,11 +183,10 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
             <button
               key={loc.id}
               onClick={() => onSelectDestination(loc)}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition border ${
-                destination.id === loc.id
-                  ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200/80'
-              }`}
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition border ${destination.id === loc.id
+                ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200/80'
+                }`}
             >
               {loc.name}
             </button>

@@ -92,11 +92,11 @@ class AttackMonitor {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          content: `🚨 **ALERTA DE SEGURANÇA - ROTA SEGURA**\n` +
-            `**Tipo:** ${incident.type}\n` +
-            `**Severidade:** ${incident.severity.toUpperCase()}\n` +
-            `**Detalhes:** ${incident.details}\n` +
-            `**Horário:** ${new Date(incident.timestamp).toLocaleString('pt-BR')}`
+          content: `[ALERTA DE SEGURANÇA - ROTA SEGURA]\n` +
+            `Tipo: ${incident.type}\n` +
+            `Severidade: ${incident.severity.toUpperCase()}\n` +
+            `Detalhes: ${incident.details}\n` +
+            `Horário: ${new Date(incident.timestamp).toLocaleString('pt-BR')}`
         })
       });
     } catch (err) {

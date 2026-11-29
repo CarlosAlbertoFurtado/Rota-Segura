@@ -10,12 +10,12 @@ interface ReviewModalProps {
 }
 
 const AVAILABLE_TAGS = [
-  '🏢 Portaria com Vigia',
-  '💡 Calçada Esquerda Melhor',
-  '☕ Comércio Aberto',
-  '⚠️ Ponto no Breu',
-  '👥 Grupinhos Encarando',
-  '🚶‍♀️ Rua Deserta após 22h'
+  'Portaria com Vigia',
+  'Calçada Esquerda Melhor',
+  'Comércio Aberto',
+  'Ponto Escuro',
+  'Aglomeração Intimidante',
+  'Rua Deserta após 22h'
 ];
 
 export const ReviewModal: React.FC<ReviewModalProps> = ({
@@ -97,7 +97,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                 </div>
               </div>
               <p className="text-xs font-bold text-brand-700 mt-2.5 bg-violet-50/80 p-2.5 rounded-2xl border border-violet-200 truncate">
-                📍 {streetName || 'Trecho recente da sua caminhada'}
+                {streetName || 'Trecho recente da sua caminhada'}
               </p>
             </div>
 
@@ -192,10 +192,10 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                     onChange={(e) => setAlertType(e.target.value as AlertType)}
                     className="w-full bg-white border border-amber-300 rounded-xl text-xs text-slate-800 p-2 outline-none font-semibold"
                   >
-                    <option value="harassment">⚠️ Relato de assédio / importunação</option>
-                    <option value="followed">👀 Suspeita de perseguição</option>
-                    <option value="poor_lighting">💡 Postes apagados / Breu total</option>
-                    <option value="deserted">🌑 Travessa totalmente deserta</option>
+                    <option value="harassment">Relato de assédio / importunação</option>
+                    <option value="followed">Suspeita de perseguição</option>
+                    <option value="poor_lighting">Postes apagados / Breu total</option>
+                    <option value="deserted">Travessa totalmente deserta</option>
                   </select>
                 </div>
               )}

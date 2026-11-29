@@ -7,7 +7,6 @@ import { ReviewModal } from './components/ReviewModal';
 import { ShareTripModal } from './components/ShareTripModal';
 import { GuardianModal } from './components/GuardianModal';
 import { SOSModal } from './components/SOSModal';
-import { FakeCallModal } from './components/FakeCallModal';
 import { GuardianFeedModal } from './components/GuardianFeedModal';
 import { ActiveNavigationOverlay } from './components/ActiveNavigationOverlay';
 import { WelcomeOnboardingModal } from './components/WelcomeOnboardingModal';
@@ -21,7 +20,8 @@ import type {
   CommunityAlert,
   GuardianStats,
   SafetyReviewInput,
-  GuardianTip
+  GuardianTip,
+  Coordinates
 } from './types';
 
 import {
@@ -48,6 +48,27 @@ export function App() {
   const [routes, setRoutes] = useState<RouteOption[]>([]);
   const [selectedRouteId, setSelectedRouteId] = useState<string>('route-safest');
   const [isNavigating, setIsNavigating] = useState<boolean>(false);
+  const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
+
+  // Rastreamento Contínuo de GPS Real
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('geolocation' in navigator)) return;
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        setUserLocation({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        });
+      },
+      (err) => {
+        console.warn('GPS watchPosition info:', err.message);
+      },
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+    );
+    return () => {
+      navigator.geolocation.clearWatch(watchId);
+    };
+  }, []);
 
   // Estados de Comunidade (com carregamento inicial do banco)
   const [safeHavens, setSafeHavens] = useState<SafeHaven[]>(() => {
@@ -75,7 +96,6 @@ export function App() {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isGuardianModalOpen, setIsGuardianModalOpen] = useState(false);
   const [isSOSModalOpen, setIsSOSModalOpen] = useState(false);
-  const [isFakeCallModalOpen, setIsFakeCallModalOpen] = useState(false);
   const [isFeedModalOpen, setIsFeedModalOpen] = useState(false);
   const [isSecurityModalOpen, setIsSecurityModalOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState<boolean>(() => !localStorage.getItem('rs_welcomed'));
@@ -180,7 +200,7 @@ export function App() {
       authorLevel: guardianStats.level,
       streetName: review.streetName,
       coords: review.coords,
-      tags: review.tags.length > 0 ? review.tags : ['✨ Dica de Segurança'],
+      tags: review.tags.length > 0 ? review.tags : ['Dica de Segurança'],
       message: review.message || (review.feltSafe ? 'Trecho tranquilo e seguro neste horário.' : 'Atenção redobrada neste trecho à noite.'),
       createdAt: 'Agora mesmo',
       thanksCount: 0,
@@ -220,6 +240,28 @@ export function App() {
   };
 
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
+
+  const handleSimulateStep = () => {
+    if (!selectedRoute || selectedRoute.coordinates.length === 0) return;
+    setUserLocation(prev => {
+      if (!prev) {
+        const first = selectedRoute.coordinates[0];
+        return { lat: first[0], lng: first[1] };
+      }
+      let minIdx = 0;
+      let minDist = Infinity;
+      selectedRoute.coordinates.forEach(([lat, lng], idx) => {
+        const d = Math.hypot(lat - prev.lat, lng - prev.lng);
+        if (d < minDist) {
+          minDist = d;
+          minIdx = idx;
+        }
+      });
+      const nextIdx = Math.min(minIdx + 1, selectedRoute.coordinates.length - 1);
+      const nextCoord = selectedRoute.coordinates[nextIdx];
+      return { lat: nextCoord[0], lng: nextCoord[1] };
+    });
+  };
 
   // Se o usuário abriu um Link do Anjo (?monitor=true) ou clicou no simulador
   if (isMonitorMode && selectedRoute) {
@@ -261,18 +303,22 @@ export function App() {
           alerts={alerts}
           originCoords={origin.coords}
           destinationCoords={destination.coords}
+          userLocation={userLocation}
+          isNavigating={isNavigating}
         />
 
-        {/* Modo de Navegação Ativa (Anjo da Guarda) */}
+        {/* Modo de Navegação Ativa (Anjo da Guarda com Voz e GPS) */}
         {isNavigating && selectedRoute && (
           <ActiveNavigationOverlay
             route={selectedRoute}
             destination={destination}
+            safeHavens={safeHavens}
+            userLocation={userLocation}
+            onSimulateStep={handleSimulateStep}
             onFinishNavigation={() => {
               setIsNavigating(false);
               setIsReviewModalOpen(true);
             }}
-            onOpenFakeCallModal={() => setIsFakeCallModalOpen(true)}
             onOpenShareModal={() => setIsShareModalOpen(true)}
           />
         )}
@@ -342,11 +388,6 @@ export function App() {
       <SOSModal
         isOpen={isSOSModalOpen}
         onClose={() => setIsSOSModalOpen(false)}
-      />
-
-      <FakeCallModal
-        isOpen={isFakeCallModalOpen}
-        onClose={() => setIsFakeCallModalOpen(false)}
       />
 
       <WelcomeOnboardingModal

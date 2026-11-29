@@ -79,7 +79,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
 
                 {/* Localização do Trecho */}
                 <p className="text-[11px] font-bold text-slate-800 mt-2">
-                  📍 {tip.streetName}
+                  {tip.streetName}
                 </p>
 
                 {/* Tags Situacionais */}

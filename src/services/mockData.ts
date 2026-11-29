@@ -86,7 +86,7 @@ export const INITIAL_TIPS: GuardianTip[] = [
     authorLevel: 'Guardiã Ouro',
     streetName: 'Rua Augusta (próx. ao nº 1400)',
     coords: { lat: -23.5539, lng: -46.6572 },
-    tags: ['🏢 Portaria com Vigia', '💡 Calçada Esquerda Melhor'],
+    tags: ['Portaria com Vigia', 'Calçada Esquerda Melhor'],
     message: 'Meninas, desçam pela calçada da esquerda! O prédio comercial do nº 1380 tem segurança de pé na calçada até 01h. A calçada da direita tá escura por causa dos tapumes da obra.',
     createdAt: 'Há 18 min',
     thanksCount: 34
@@ -97,7 +97,7 @@ export const INITIAL_TIPS: GuardianTip[] = [
     authorLevel: 'Guardiã Prata',
     streetName: 'Av. Paulista x Rua Haddock Lobo',
     coords: { lat: -23.5583, lng: -46.6601 },
-    tags: ['☕ Comércio Aberto', '✨ Ponto Seguro'],
+    tags: ['Comércio Aberto', 'Ponto Seguro'],
     message: 'A padaria da esquina fica aberta até 00h e os atendentes são super acolhedores. Se sentir que alguém está atrás de você no metrô, entra direto lá e pede pra esperar o Uber.',
     createdAt: 'Há 45 min',
     thanksCount: 52
@@ -108,7 +108,7 @@ export const INITIAL_TIPS: GuardianTip[] = [
     authorLevel: 'Guardiã Iniciante',
     streetName: 'Rua Luís Coelho (Travessa)',
     coords: { lat: -23.5550, lng: -46.6599 },
-    tags: ['⚠️ Ponto no Breu', '🚶‍♀️ Rua Deserta'],
+    tags: ['Ponto Escuro', 'Rua Deserta'],
     message: 'Não cortem por essa travessa depois das 22h! Apagaram 3 postes de luz e não tem ninguém na rua. Prefiram dar a volta pela Consolação que é 3 minutos a mais mas é movimentada.',
     createdAt: 'Ontem às 23h15',
     thanksCount: 89,

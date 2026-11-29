@@ -108,7 +108,7 @@ ON CONFLICT DO NOTHING;
 -- 11. DADOS INICIAIS - Mural de Guardiãs (Recados com empatia real)
 INSERT INTO public.guardian_tips (author_name, author_level, street_name, latitude, longitude, tags, message, felt_safe, thanks_count)
 VALUES
-('Fernanda M.', 'Guardiã Nível 3', 'Alameda Santos', -23.5658, -46.6534, ARRAY['✨ Iluminação LED Forte', '🏬 Comércio Aberto 24h', '👮 Portaria com Vigia Atento'], 'Passei às 23h voltando do metrô. Calçada super clara, vários porteiros na rua e a padaria ainda estava aberta. Me senti 100% segura.', true, 28),
-('Juliana Costa', 'Guardiã Nível 2', 'Rua Bela Cintra', -23.5642, -46.6521, ARRAY['🚶‍♀️ Calçada Esquerda Melhor', '☕ Ponto de Apoio Aberto'], 'Dica de ouro: andem pelo lado esquerdo da rua! Tem mais luz dos prédios e o café 24h tem mesas na calçada. Não vão pelo lado do terreno baldio.', true, 42),
-('Bia Souza', 'Guardiã Iniciante', 'Alameda Jaú', -23.5645, -46.6578, ARRAY['⚠️ Rua Deserta após 22h', '💡 Ponto no Breu'], 'Passei apressada agora pouco. O trecho perto das árvores grandes tá bem escuro e não passa quase ninguém. Se puderem, deem a volta pela Alameda Santos.', false, 19)
+('Fernanda M.', 'Guardiã Nível 3', 'Alameda Santos', -23.5658, -46.6534, ARRAY['Iluminação LED Forte', 'Comércio Aberto 24h', 'Portaria com Vigia Atento'], 'Passei às 23h voltando do metrô. Calçada super clara, vários porteiros na rua e a padaria ainda estava aberta. Me senti 100% segura.', true, 28),
+('Juliana Costa', 'Guardiã Nível 2', 'Rua Bela Cintra', -23.5642, -46.6521, ARRAY['Calçada Esquerda Melhor', 'Ponto de Apoio Aberto'], 'Dica de ouro: andem pelo lado esquerdo da rua! Tem mais luz dos prédios e o café 24h tem mesas na calçada. Não vão pelo lado do terreno baldio.', true, 42),
+('Bia Souza', 'Guardiã Iniciante', 'Alameda Jaú', -23.5645, -46.6578, ARRAY['Rua Deserta após 22h', 'Ponto no Breu'], 'Passei apressada agora pouco. O trecho perto das árvores grandes tá bem escuro e não passa quase ninguém. Se puderem, deem a volta pela Alameda Santos.', false, 19)
 ON CONFLICT DO NOTHING;

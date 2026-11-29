@@ -123,9 +123,9 @@ export async function calculateSafetyRoutes(
     color: '#ef4444', // Vermelho alerta
     summaryHighlights: ['Economiza 3 minutos'],
     warnings: [
-      '⚠️ Postes queimados e breu total relatados',
-      '⚠️ Sem comércios abertos à noite',
-      '⚠️ 1 relato recente de assédio nas proximidades'
+      'Postes queimados e breu total relatados',
+      'Sem comércios abertos à noite',
+      '1 relato recente de assédio nas proximidades'
     ]
   };
 

@@ -27,13 +27,13 @@ export const ShareTripModal: React.FC<ShareTripModalProps> = ({
     ? `${window.location.origin}${window.location.pathname}?monitor=true`
     : 'https://rotasegura.app/?monitor=true';
 
-  const shareText = `🛡️ *ROTA SEGURA - Acompanhe meu trajeto*
+  const shareText = `ROTA SEGURA - Acompanhe meu trajeto
 Estou voltando pelo caminho monitorado pela rede colaborativa de mulheres.
 
-📍 *Saindo de:* ${origin.name}
-🏁 *Chegando em:* ${destination.name}
-⏳ *Previsão de caminhada:* ${selectedRoute.durationMinutes} minutos
-✨ *Índice de Segurança:* ${selectedRoute.safetyScore}% (${selectedRoute.title})
+Saindo de: ${origin.name}
+Chegando em: ${destination.name}
+Previsão de caminhada: ${selectedRoute.durationMinutes} minutos
+Índice de Segurança: ${selectedRoute.safetyScore}% (${selectedRoute.title})
 
 Estou atenta e sigo a rota com pontos de apoio mapeados. Se eu demorar mais que o previsto, me ligue!
 Acompanhe meus passos ao vivo pelo Link do Anjo: ${currentUrl}`;
@@ -72,7 +72,7 @@ Acompanhe meus passos ao vivo pelo Link do Anjo: ${currentUrl}`;
         <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs space-y-2 text-slate-700">
           <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
             <span className="font-bold text-slate-900 flex items-center gap-1.5">
-              <span>🛡️ Rota Ativa:</span>
+              <span>Rota Ativa:</span>
               <span className="text-brand-600 font-extrabold">{selectedRoute.title}</span>
             </span>
             <span className="text-emerald-800 font-extrabold bg-emerald-100 px-2.5 py-0.5 rounded-full text-[10px] border border-emerald-200">
