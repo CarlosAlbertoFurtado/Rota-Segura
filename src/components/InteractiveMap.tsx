@@ -16,24 +16,27 @@ interface InteractiveMapProps {
   isNavigating?: boolean;
 }
 
-// Provedores ESRI 100% gratuitos, com cobertura global completa (inclusive Brasil/SP) e SEM NUNCA pedir chave de API
+// Provedores cartográficos 100% gratuitos, sem limite e sem necessidade de chave de API
 const MAP_PROVIDERS = {
-  streets: {
-    id: 'streets',
-    name: 'Ruas Detalhadas',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri'
+  osm: {
+    id: 'osm',
+    name: 'Ruas & Vielas (Tempo Real)',
+    description: 'Mais atualizado do mundo: cada viela, travessa, comércio e passarela',
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; OpenStreetMap contributors'
   },
   satellite: {
     id: 'satellite',
-    name: 'Satélite Realista',
+    name: 'Satélite Fotográfico',
+    description: 'Imagens reais de satélite de prédios, árvores e calçadas',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics'
   },
-  gray: {
-    id: 'gray',
-    name: 'Minimalista',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+  streets: {
+    id: 'streets',
+    name: 'Ruas Detalhadas HD',
+    description: 'Visual urbano limpo de alta legibilidade',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles &copy; Esri'
   }
 };
@@ -182,7 +185,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   userLocation,
   isNavigating
 }) => {
-  const [providerKey, setProviderKey] = useState<'streets' | 'satellite' | 'gray'>('streets');
+  const [providerKey, setProviderKey] = useState<'osm' | 'satellite' | 'streets'>('osm');
   const [is3DMode, setIs3DMode] = useState(false);
 
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
@@ -377,15 +380,15 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
             <span>{is3DMode ? '3D Ativo' : 'Visão 3D'}</span>
           </button>
 
-          {/* Alternar Camadas: Ruas / Satélite Realista / Minimalista */}
+          {/* Alternar Camadas: Ruas & Vielas (Tempo Real) / Satélite / Ruas HD */}
           <button
             onClick={() => {
               setProviderKey(prev =>
-                prev === 'streets' ? 'satellite' : prev === 'satellite' ? 'gray' : 'streets'
+                prev === 'osm' ? 'satellite' : prev === 'satellite' ? 'streets' : 'osm'
               );
             }}
             className="px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/90 hover:bg-white text-slate-700 border border-slate-200 shadow-md backdrop-blur-md transition flex items-center gap-1.5 active:scale-95"
-            title="Alternar entre Ruas, Satélite Realista e Minimalista"
+            title="Alternar entre Ruas em Tempo Real, Satélite Fotográfico e Ruas HD"
           >
             <Layers className="w-3.5 h-3.5 text-slate-500" />
             <span>{currentProvider.name}</span>
