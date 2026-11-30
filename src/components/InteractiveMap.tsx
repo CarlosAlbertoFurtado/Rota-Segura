@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { Layers, Plus, Minus, LocateFixed } from 'lucide-react';
+import { Plus, Minus, LocateFixed } from 'lucide-react';
 import type { RouteOption, SafeHaven, CommunityAlert, Coordinates } from '../types';
 
 interface InteractiveMapProps {
@@ -15,31 +15,6 @@ interface InteractiveMapProps {
   userLocation?: Coordinates | null;
   isNavigating?: boolean;
 }
-
-// Provedores cartográficos 100% gratuitos, de alta nitidez e sem necessidade de chave de API
-const MAP_PROVIDERS = {
-  osm: {
-    id: 'osm',
-    name: 'Ruas & Vielas',
-    description: 'Mais atualizado: todas as ruas, vielas, calçadas e comércios',
-    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; OpenStreetMap contributors'
-  },
-  satellite: {
-    id: 'satellite',
-    name: 'Satélite Real',
-    description: 'Fotos reais de satélite de prédios, árvores e calçadas',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri, Maxar'
-  },
-  streets: {
-    id: 'streets',
-    name: 'Ruas HD',
-    description: 'Vias urbanas de alta legibilidade',
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri'
-  }
-};
 
 const createMarkerIcon = (bgColor: string, svgContent: string, size = 26) => {
   const half = size / 2;
@@ -145,7 +120,7 @@ const liveUserIcon = L.divIcon({
   iconAnchor: [11, 11]
 });
 
-// Enquadra a rota de forma próxima e focada nas ruas
+// Enquadra a rota de forma nítida
 const AutoZoom: React.FC<{ coordinates: [number, number][] }> = ({ coordinates }) => {
   const map = useMap();
 
@@ -159,7 +134,7 @@ const AutoZoom: React.FC<{ coordinates: [number, number][] }> = ({ coordinates }
   return null;
 };
 
-// Segue a posição do GPS durante a navegação com zoom de rua imersivo e nítido
+// Segue a posição do GPS durante a navegação
 const FollowUserLocation: React.FC<{ userLocation?: Coordinates | null; isNavigating?: boolean }> = ({
   userLocation,
   isNavigating
@@ -168,8 +143,7 @@ const FollowUserLocation: React.FC<{ userLocation?: Coordinates | null; isNaviga
 
   useEffect(() => {
     if (isNavigating && userLocation) {
-      // Zoom 18: nível de rua onde se enxerga cada entrada, calçada e viela com 100% de nitidez
-      map.setView([userLocation.lat, userLocation.lng], 18, {
+      map.setView([userLocation.lat, userLocation.lng], 17, {
         animate: true,
         duration: 0.8
       });
@@ -180,14 +154,14 @@ const FollowUserLocation: React.FC<{ userLocation?: Coordinates | null; isNaviga
 };
 
 // Controles de Zoom direto no mapa
-const CustomZoomControls: React.FC<{ onCenterGps?: () => void }> = ({ onCenterGps }) => {
+const CustomZoomControls: React.FC<{ userLocation?: Coordinates | null }> = ({ userLocation }) => {
   const map = useMap();
 
   return (
     <div className="absolute right-3.5 bottom-28 z-[400] flex flex-col gap-1.5">
-      {onCenterGps && (
+      {userLocation && (
         <button
-          onClick={onCenterGps}
+          onClick={() => map.setView([userLocation.lat, userLocation.lng], 17, { animate: true })}
           className="w-9 h-9 rounded-full bg-white hover:bg-slate-50 text-slate-700 shadow-md border border-slate-200 flex items-center justify-center transition active:scale-95"
           title="Centralizar no meu GPS"
         >
@@ -197,14 +171,14 @@ const CustomZoomControls: React.FC<{ onCenterGps?: () => void }> = ({ onCenterGp
       <button
         onClick={() => map.zoomIn()}
         className="w-9 h-9 rounded-full bg-white hover:bg-slate-50 text-slate-800 shadow-md border border-slate-200 flex items-center justify-center transition active:scale-95 font-bold"
-        title="Aproximar rua"
+        title="Aproximar mapa"
       >
         <Plus className="w-4 h-4" />
       </button>
       <button
         onClick={() => map.zoomOut()}
         className="w-9 h-9 rounded-full bg-white hover:bg-slate-50 text-slate-800 shadow-md border border-slate-200 flex items-center justify-center transition active:scale-95 font-bold"
-        title="Afastar visão"
+        title="Afastar mapa"
       >
         <Minus className="w-4 h-4" />
       </button>
@@ -223,13 +197,9 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   userLocation,
   isNavigating
 }) => {
-  const [providerKey, setProviderKey] = useState<'osm' | 'satellite' | 'streets'>('osm');
-
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
   const centerLat = userLocation ? userLocation.lat : originCoords ? originCoords.lat : -23.5583;
   const centerLng = userLocation ? userLocation.lng : originCoords ? originCoords.lng : -46.6601;
-
-  const currentProvider = MAP_PROVIDERS[providerKey];
 
   return (
     <div className="w-full h-full relative z-0 overflow-hidden bg-slate-100">
@@ -240,11 +210,10 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         zoomControl={false}
         className="w-full h-full"
       >
-        {/* Camada cartográfica com 100% de nitidez nativa sem filtros ou distorções */}
+        {/* Mapa oficial em tempo real com resolução nativa máxima */}
         <TileLayer
-          key={providerKey}
-          attribution={currentProvider.attribution}
-          url={currentProvider.url}
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           maxZoom={19}
         />
 
@@ -253,7 +222,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         )}
 
         <FollowUserLocation userLocation={userLocation} isNavigating={isNavigating} />
-        <CustomZoomControls />
+        <CustomZoomControls userLocation={userLocation} />
 
         {/* Rotas Inativas */}
         {routes
@@ -379,24 +348,6 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           );
         })}
       </MapContainer>
-
-      {/* Alternador de Camada Discreto no Topo Direito: Ruas / Satélite Real / Ruas HD */}
-      {!isNavigating && (
-        <div className="absolute top-20 right-3.5 z-[400]">
-          <button
-            onClick={() => {
-              setProviderKey(prev =>
-                prev === 'osm' ? 'satellite' : prev === 'satellite' ? 'streets' : 'osm'
-              );
-            }}
-            className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 shadow-md backdrop-blur-md transition flex items-center gap-1.5 active:scale-95"
-            title="Alternar entre Ruas & Vielas, Satélite Real e Ruas HD"
-          >
-            <Layers className="w-3.5 h-3.5 text-slate-600" />
-            <span>{currentProvider.name}</span>
-          </button>
-        </div>
-      )}
     </div>
   );
 };
