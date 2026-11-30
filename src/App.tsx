@@ -12,6 +12,7 @@ import { ActiveNavigationOverlay } from './components/ActiveNavigationOverlay';
 import { WelcomeOnboardingModal } from './components/WelcomeOnboardingModal';
 import { LiveMonitorView } from './components/LiveMonitorView';
 import { SecurityMonitorModal } from './components/SecurityMonitorModal';
+import { CommunityWelcomeDrawer } from './components/CommunityWelcomeDrawer';
 
 import type {
   LocationPoint,
@@ -291,6 +292,7 @@ export function App() {
         onOpenSOSModal={() => setIsSOSModalOpen(true)}
         onOpenWelcomeModal={() => setShowWelcome(true)}
         onOpenSecurityModal={() => setIsSecurityModalOpen(true)}
+        onOpenFeedModal={() => setIsFeedModalOpen(true)}
       />
 
       {/* 2. Área do Mapa e Painéis Flutuantes */}
@@ -336,6 +338,15 @@ export function App() {
               onUseCurrentLocation={handleUseCurrentLocation}
             />
           </div>
+        )}
+
+        {/* Gaveta de Acolhimento e Propósito da Comunidade (Retrátil) */}
+        {!isNavigating && (
+          <CommunityWelcomeDrawer
+            onStartRoute={() => {}}
+            onOpenCollab={() => setIsReviewModalOpen(true)}
+            tips={tips}
+          />
         )}
 
         {/* Bottom Sheet Compacto de Decisão de Rota */}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Navigation, Share2, MessageSquare, ChevronRight } from 'lucide-react';
+import { ShieldCheck, Navigation, Share2, MessageSquare, ChevronRight, Users, HeartHandshake } from 'lucide-react';
 import type { RouteOption } from '../types';
 
 interface RouteComparisonCardProps {
@@ -18,6 +18,7 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
   selectedRouteId,
   onSelectRoute,
   onOpenShareModal,
+  onOpenReviewModal,
   onOpenFeedModal,
   onStartNavigation,
   tipsCount
@@ -25,7 +26,7 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
 
   return (
-    <div className="bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl p-3.5 shadow-xl shadow-slate-200/50 relative z-10 space-y-3 text-slate-800">
+    <div className="bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl p-3.5 shadow-xl shadow-slate-200/50 relative z-10 space-y-2.5 text-slate-800">
       {/* 1. Seletor de Rotas Limpo e Minimalista */}
       <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100/90 rounded-2xl">
         {routes.map((route) => {
@@ -51,7 +52,7 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
 
       {/* 2. Resumo da Rota Selecionada */}
       {selectedRoute && (
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           <div className="flex items-center justify-between px-1">
             <div className="flex items-center gap-2 min-w-0">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -67,6 +68,21 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
             <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shrink-0">
               {selectedRoute.safetyScore}% Seguro
             </span>
+          </div>
+
+          {/* Selo de Confirmação Comunitária */}
+          <div className="flex items-center justify-between bg-slate-50/90 border border-slate-100 rounded-xl px-2.5 py-1.5 text-[11px]">
+            <div className="flex items-center gap-1.5 text-slate-600 font-medium truncate">
+              <Users className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span className="truncate">Validada por 14 mulheres hoje</span>
+            </div>
+            <button
+              onClick={onOpenReviewModal}
+              className="text-emerald-700 hover:text-emerald-800 font-bold shrink-0 ml-2 hover:underline flex items-center gap-1"
+            >
+              <HeartHandshake className="w-3 h-3 text-emerald-600" />
+              <span>Avisar algo</span>
+            </button>
           </div>
 
           {/* 3. Botão Principal Único */}
@@ -85,7 +101,7 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
               className="text-slate-600 hover:text-slate-900 font-medium flex items-center gap-1.5 transition py-1"
             >
               <MessageSquare className="w-3.5 h-3.5 text-slate-400" />
-              <span>Dicas no caminho ({tipsCount})</span>
+              <span>Mural de recados ({tipsCount})</span>
               <ChevronRight className="w-3 h-3 text-slate-400" />
             </button>
 

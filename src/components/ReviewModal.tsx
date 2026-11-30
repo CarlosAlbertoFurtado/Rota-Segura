@@ -10,12 +10,12 @@ interface ReviewModalProps {
 }
 
 const AVAILABLE_TAGS = [
+  'Poste sem Luz',
+  'Comércio 24h Aberto',
+  'Calçada da Esquerda Mais Iluminada',
   'Portaria com Vigia',
-  'Calçada Esquerda Melhor',
-  'Comércio Aberto',
-  'Ponto Escuro',
-  'Aglomeração Intimidante',
-  'Rua Deserta após 22h'
+  'Rua Bem Movimentada',
+  'Atenção com Trecho Deserto'
 ];
 
 export const ReviewModal: React.FC<ReviewModalProps> = ({
