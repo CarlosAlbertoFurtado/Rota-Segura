@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { Layers, Box } from 'lucide-react';
+import { Layers, Plus, Minus, LocateFixed } from 'lucide-react';
 import type { RouteOption, SafeHaven, CommunityAlert, Coordinates } from '../types';
 
 interface InteractiveMapProps {
@@ -16,26 +16,26 @@ interface InteractiveMapProps {
   isNavigating?: boolean;
 }
 
-// Provedores cartográficos 100% gratuitos, sem limite e sem necessidade de chave de API
+// Provedores cartográficos 100% gratuitos, de alta nitidez e sem necessidade de chave de API
 const MAP_PROVIDERS = {
   osm: {
     id: 'osm',
-    name: 'Ruas & Vielas (Tempo Real)',
-    description: 'Mais atualizado do mundo: cada viela, travessa, comércio e passarela',
+    name: 'Ruas & Vielas',
+    description: 'Mais atualizado: todas as ruas, vielas, calçadas e comércios',
     url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
     attribution: '&copy; OpenStreetMap contributors'
   },
   satellite: {
     id: 'satellite',
-    name: 'Satélite Fotográfico',
-    description: 'Imagens reais de satélite de prédios, árvores e calçadas',
+    name: 'Satélite Real',
+    description: 'Fotos reais de satélite de prédios, árvores e calçadas',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics'
+    attribution: 'Tiles &copy; Esri, Maxar'
   },
   streets: {
     id: 'streets',
-    name: 'Ruas Detalhadas HD',
-    description: 'Visual urbano limpo de alta legibilidade',
+    name: 'Ruas HD',
+    description: 'Vias urbanas de alta legibilidade',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
     attribution: 'Tiles &copy; Esri'
   }
@@ -67,7 +67,7 @@ const createMarkerIcon = (bgColor: string, svgContent: string, size = 26) => {
   });
 };
 
-// Marcadores discretos e vetoriais (SVG limpo, sem emojis)
+// Marcadores discretos e vetoriais de alta nitidez
 const originIcon = createMarkerIcon(
   '#059669',
   '<svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>',
@@ -145,20 +145,21 @@ const liveUserIcon = L.divIcon({
   iconAnchor: [11, 11]
 });
 
+// Enquadra a rota de forma próxima e focada nas ruas
 const AutoZoom: React.FC<{ coordinates: [number, number][] }> = ({ coordinates }) => {
   const map = useMap();
 
   useEffect(() => {
     if (coordinates && coordinates.length > 1) {
       const bounds = L.latLngBounds(coordinates.map(([lat, lng]) => [lat, lng]));
-      map.fitBounds(bounds, { padding: [50, 50], maxZoom: 16 });
+      map.fitBounds(bounds, { padding: [60, 60], maxZoom: 17 });
     }
   }, [coordinates, map]);
 
   return null;
 };
 
-// Segue a posição do GPS durante a navegação
+// Segue a posição do GPS durante a navegação com zoom de rua imersivo e nítido
 const FollowUserLocation: React.FC<{ userLocation?: Coordinates | null; isNavigating?: boolean }> = ({
   userLocation,
   isNavigating
@@ -167,11 +168,48 @@ const FollowUserLocation: React.FC<{ userLocation?: Coordinates | null; isNaviga
 
   useEffect(() => {
     if (isNavigating && userLocation) {
-      map.panTo([userLocation.lat, userLocation.lng], { animate: true, duration: 0.8 });
+      // Zoom 18: nível de rua onde se enxerga cada entrada, calçada e viela com 100% de nitidez
+      map.setView([userLocation.lat, userLocation.lng], 18, {
+        animate: true,
+        duration: 0.8
+      });
     }
   }, [userLocation, isNavigating, map]);
 
   return null;
+};
+
+// Controles de Zoom direto no mapa
+const CustomZoomControls: React.FC<{ onCenterGps?: () => void }> = ({ onCenterGps }) => {
+  const map = useMap();
+
+  return (
+    <div className="absolute right-3.5 bottom-28 z-[400] flex flex-col gap-1.5">
+      {onCenterGps && (
+        <button
+          onClick={onCenterGps}
+          className="w-9 h-9 rounded-full bg-white hover:bg-slate-50 text-slate-700 shadow-md border border-slate-200 flex items-center justify-center transition active:scale-95"
+          title="Centralizar no meu GPS"
+        >
+          <LocateFixed className="w-4 h-4 text-emerald-600" />
+        </button>
+      )}
+      <button
+        onClick={() => map.zoomIn()}
+        className="w-9 h-9 rounded-full bg-white hover:bg-slate-50 text-slate-800 shadow-md border border-slate-200 flex items-center justify-center transition active:scale-95 font-bold"
+        title="Aproximar rua"
+      >
+        <Plus className="w-4 h-4" />
+      </button>
+      <button
+        onClick={() => map.zoomOut()}
+        className="w-9 h-9 rounded-full bg-white hover:bg-slate-50 text-slate-800 shadow-md border border-slate-200 flex items-center justify-center transition active:scale-95 font-bold"
+        title="Afastar visão"
+      >
+        <Minus className="w-4 h-4" />
+      </button>
+    </div>
+  );
 };
 
 export const InteractiveMap: React.FC<InteractiveMapProps> = ({
@@ -186,7 +224,6 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   isNavigating
 }) => {
   const [providerKey, setProviderKey] = useState<'osm' | 'satellite' | 'streets'>('osm');
-  const [is3DMode, setIs3DMode] = useState(false);
 
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
   const centerLat = userLocation ? userLocation.lat : originCoords ? originCoords.lat : -23.5583;
@@ -195,202 +232,167 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   const currentProvider = MAP_PROVIDERS[providerKey];
 
   return (
-    <div
-      className="w-full h-full relative z-0 overflow-hidden transition-all duration-700"
-      style={
-        is3DMode
-          ? {
-              perspective: '900px',
-              perspectiveOrigin: '50% 80%'
-            }
-          : undefined
-      }
-    >
-      <div
-        className="w-full h-full transition-transform duration-700"
-        style={
-          is3DMode
-            ? {
-                transform: 'rotateX(28deg) scale(1.08)',
-                transformOrigin: '50% 90%'
-              }
-            : undefined
-        }
+    <div className="w-full h-full relative z-0 overflow-hidden bg-slate-100">
+      <MapContainer
+        center={[centerLat, centerLng]}
+        zoom={16}
+        scrollWheelZoom={true}
+        zoomControl={false}
+        className="w-full h-full"
       >
-        <MapContainer
-          center={[centerLat, centerLng]}
-          zoom={15}
-          scrollWheelZoom={true}
-          className="w-full h-full"
-        >
-          {/* Camada de mapa ESRI 100% gratuita, sem API key, com dados reais do Brasil */}
-          <TileLayer
-            key={providerKey}
-            attribution={currentProvider.attribution}
-            url={currentProvider.url}
-            maxZoom={19}
-          />
+        {/* Camada cartográfica com 100% de nitidez nativa sem filtros ou distorções */}
+        <TileLayer
+          key={providerKey}
+          attribution={currentProvider.attribution}
+          url={currentProvider.url}
+          maxZoom={19}
+        />
 
-          {selectedRoute && !isNavigating && (
-            <AutoZoom coordinates={selectedRoute.coordinates} />
-          )}
+        {selectedRoute && !isNavigating && (
+          <AutoZoom coordinates={selectedRoute.coordinates} />
+        )}
 
-          <FollowUserLocation userLocation={userLocation} isNavigating={isNavigating} />
+        <FollowUserLocation userLocation={userLocation} isNavigating={isNavigating} />
+        <CustomZoomControls />
 
-          {/* Rotas Inativas */}
-          {routes
-            .filter(r => r.id !== selectedRouteId)
-            .map(route => (
-              <Polyline
-                key={route.id}
-                positions={route.coordinates}
-                pathOptions={{
-                  color: '#94a3b8',
-                  weight: 4,
-                  opacity: 0.55,
-                  dashArray: '4, 8'
-                }}
-                eventHandlers={{
-                  click: () => onSelectRoute(route.id)
-                }}
-              />
-            ))}
+        {/* Rotas Inativas */}
+        {routes
+          .filter(r => r.id !== selectedRouteId)
+          .map(route => (
+            <Polyline
+              key={route.id}
+              positions={route.coordinates}
+              pathOptions={{
+                color: '#94a3b8',
+                weight: 4,
+                opacity: 0.55,
+                dashArray: '4, 8'
+              }}
+              eventHandlers={{
+                click: () => onSelectRoute(route.id)
+              }}
+            />
+          ))}
 
-          {/* Rota Ativa Selecionada com Contorno Branco de Alta Visibilidade */}
-          {selectedRoute && (
-            <>
-              <Polyline
-                positions={selectedRoute.coordinates}
-                pathOptions={{
-                  color: '#ffffff',
-                  weight: 9,
-                  opacity: 0.95
-                }}
-              />
-              <Polyline
-                positions={selectedRoute.coordinates}
-                pathOptions={{
-                  color: selectedRoute.color || '#10b981',
-                  weight: 5,
-                  opacity: 1
-                }}
-              />
-            </>
-          )}
+        {/* Rota Ativa Selecionada com Contorno Branco de Alta Visibilidade */}
+        {selectedRoute && (
+          <>
+            <Polyline
+              positions={selectedRoute.coordinates}
+              pathOptions={{
+                color: '#ffffff',
+                weight: 9,
+                opacity: 0.95
+              }}
+            />
+            <Polyline
+              positions={selectedRoute.coordinates}
+              pathOptions={{
+                color: selectedRoute.color || '#10b981',
+                weight: 5,
+                opacity: 1
+              }}
+            />
+          </>
+        )}
 
-          {/* Origem */}
-          {originCoords && !isNavigating && (
-            <Marker position={[originCoords.lat, originCoords.lng]} icon={originIcon}>
-              <Popup>
-                <div className="p-1">
-                  <span className="text-xs font-bold text-emerald-700">Origem da Caminhada</span>
-                </div>
-              </Popup>
-            </Marker>
-          )}
+        {/* Origem */}
+        {originCoords && !isNavigating && (
+          <Marker position={[originCoords.lat, originCoords.lng]} icon={originIcon}>
+            <Popup>
+              <div className="p-1">
+                <span className="text-xs font-bold text-emerald-700">Origem da Caminhada</span>
+              </div>
+            </Popup>
+          </Marker>
+        )}
 
-          {/* Ponto Verde do GPS ao Vivo */}
-          {userLocation && (
+        {/* Ponto Verde do GPS ao Vivo */}
+        {userLocation && (
+          <Marker
+            position={[userLocation.lat, userLocation.lng]}
+            icon={liveUserIcon}
+            zIndexOffset={1000}
+          >
+            <Popup>
+              <div className="p-1 text-center">
+                <span className="text-xs font-bold text-emerald-700 block">Sua Posição ao Vivo</span>
+                <span className="text-[10px] text-slate-500">GPS conectado e acompanhando</span>
+              </div>
+            </Popup>
+          </Marker>
+        )}
+
+        {/* Destino Seguro */}
+        {destinationCoords && (
+          <Marker position={[destinationCoords.lat, destinationCoords.lng]} icon={destinationIcon}>
+            <Popup>
+              <div className="p-1">
+                <span className="text-xs font-bold text-brand-700">Destino Seguro</span>
+              </div>
+            </Popup>
+          </Marker>
+        )}
+
+        {/* Pontos de Apoio */}
+        {safeHavens.map(haven => {
+          const icon = haven.type === 'police' ? policeIcon : haven.type === 'gas_station' ? gasStationIcon : pharmacyIcon;
+          return (
             <Marker
-              position={[userLocation.lat, userLocation.lng]}
-              icon={liveUserIcon}
-              zIndexOffset={1000}
+              key={haven.id}
+              position={[haven.coords.lat, haven.coords.lng]}
+              icon={icon}
             >
               <Popup>
-                <div className="p-1 text-center">
-                  <span className="text-xs font-bold text-emerald-700 block">Sua Posição ao Vivo</span>
-                  <span className="text-[10px] text-slate-500">GPS conectado e acompanhando</span>
+                <div className="p-1 max-w-[210px]">
+                  <span className="text-[10px] font-bold text-sky-700 uppercase tracking-wider block">
+                    Ponto de Apoio 24h
+                  </span>
+                  <h4 className="font-bold text-slate-900 text-sm mt-0.5">{haven.name}</h4>
+                  <p className="text-xs text-slate-600 mt-1">{haven.address}</p>
+                  <span className="text-emerald-700 font-bold text-xs mt-1 block">{haven.openHours}</span>
                 </div>
               </Popup>
             </Marker>
-          )}
+          );
+        })}
 
-          {/* Destino Seguro */}
-          {destinationCoords && (
-            <Marker position={[destinationCoords.lat, destinationCoords.lng]} icon={destinationIcon}>
+        {/* Alertas */}
+        {alerts.map(alert => {
+          const icon = alert.type === 'harassment' || alert.type === 'followed' ? alertHarassmentIcon : alertLightingIcon;
+          return (
+            <Marker
+              key={alert.id}
+              position={[alert.coords.lat, alert.coords.lng]}
+              icon={icon}
+            >
               <Popup>
-                <div className="p-1">
-                  <span className="text-xs font-bold text-brand-700">Destino Seguro</span>
+                <div className="p-1 max-w-[220px]">
+                  <span className="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    Alerta
+                  </span>
+                  <h4 className="font-bold text-slate-900 text-sm mt-1">{alert.title}</h4>
+                  <p className="text-xs text-slate-600 mt-0.5">{alert.description}</p>
                 </div>
               </Popup>
             </Marker>
-          )}
+          );
+        })}
+      </MapContainer>
 
-          {/* Pontos de Apoio */}
-          {safeHavens.map(haven => {
-            const icon = haven.type === 'police' ? policeIcon : haven.type === 'gas_station' ? gasStationIcon : pharmacyIcon;
-            return (
-              <Marker
-                key={haven.id}
-                position={[haven.coords.lat, haven.coords.lng]}
-                icon={icon}
-              >
-                <Popup>
-                  <div className="p-1 max-w-[210px]">
-                    <span className="text-[10px] font-bold text-sky-700 uppercase tracking-wider block">
-                      Ponto de Apoio 24h
-                    </span>
-                    <h4 className="font-bold text-slate-900 text-sm mt-0.5">{haven.name}</h4>
-                    <p className="text-xs text-slate-600 mt-1">{haven.address}</p>
-                    <span className="text-emerald-700 font-bold text-xs mt-1 block">{haven.openHours}</span>
-                  </div>
-                </Popup>
-              </Marker>
-            );
-          })}
-
-          {/* Alertas */}
-          {alerts.map(alert => {
-            const icon = alert.type === 'harassment' || alert.type === 'followed' ? alertHarassmentIcon : alertLightingIcon;
-            return (
-              <Marker
-                key={alert.id}
-                position={[alert.coords.lat, alert.coords.lng]}
-                icon={icon}
-              >
-                <Popup>
-                  <div className="p-1 max-w-[220px]">
-                    <span className="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full">
-                      Alerta
-                    </span>
-                    <h4 className="font-bold text-slate-900 text-sm mt-1">{alert.title}</h4>
-                    <p className="text-xs text-slate-600 mt-0.5">{alert.description}</p>
-                  </div>
-                </Popup>
-              </Marker>
-            );
-          })}
-        </MapContainer>
-      </div>
-
-      {/* Controles Flutuantes do Mapa (Perspectiva 3D e Modos de Mapa) */}
+      {/* Alternador de Camada Discreto no Topo Direito: Ruas / Satélite Real / Ruas HD */}
       {!isNavigating && (
-        <div className="absolute top-20 right-3.5 z-[400] flex flex-col gap-1.5">
-          {/* Botão de Perspectiva 3D */}
-          <button
-            onClick={() => setIs3DMode(!is3DMode)}
-            className={`px-3 py-1.5 rounded-full text-[11px] font-bold shadow-md backdrop-blur-md border transition flex items-center gap-1.5 active:scale-95 ${
-              is3DMode
-                ? 'bg-slate-900 text-white border-slate-900'
-                : 'bg-white/90 hover:bg-white text-slate-700 border-slate-200'
-            }`}
-            title="Alternar visão 3D em perspectiva / 2D aérea"
-          >
-            <Box className="w-3.5 h-3.5" />
-            <span>{is3DMode ? '3D Ativo' : 'Visão 3D'}</span>
-          </button>
-
-          {/* Alternar Camadas: Ruas & Vielas (Tempo Real) / Satélite / Ruas HD */}
+        <div className="absolute top-20 right-3.5 z-[400]">
           <button
             onClick={() => {
               setProviderKey(prev =>
                 prev === 'osm' ? 'satellite' : prev === 'satellite' ? 'streets' : 'osm'
               );
             }}
-            className="px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white/90 hover:bg-white text-slate-700 border border-slate-200 shadow-md backdrop-blur-md transition flex items-center gap-1.5 active:scale-95"
-            title="Alternar entre Ruas em Tempo Real, Satélite Fotográfico e Ruas HD"
+            className="px-3 py-1.5 rounded-full text-[11px] font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 shadow-md backdrop-blur-md transition flex items-center gap-1.5 active:scale-95"
+            title="Alternar entre Ruas & Vielas, Satélite Real e Ruas HD"
           >
-            <Layers className="w-3.5 h-3.5 text-slate-500" />
+            <Layers className="w-3.5 h-3.5 text-slate-600" />
             <span>{currentProvider.name}</span>
           </button>
         </div>
