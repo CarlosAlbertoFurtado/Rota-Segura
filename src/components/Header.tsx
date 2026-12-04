@@ -9,24 +9,31 @@ interface HeaderProps {
   onOpenWelcomeModal?: () => void;
   onOpenSecurityModal?: () => void;
   onOpenFeedModal?: () => void;
+  onOpenLanding?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   onOpenSOSModal,
   onOpenWelcomeModal,
-  onOpenFeedModal
+  onOpenFeedModal,
+  onOpenLanding
 }) => {
   return (
     <header className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 px-3.5 sm:px-4 py-2.5 flex items-center justify-between shadow-xs">
       {/* Brand Minimalista e Limpo */}
-      <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={onOpenLanding}
+        className="flex items-center gap-2 text-left hover:opacity-85 transition"
+        title="Voltar para a página inicial"
+      >
         <div className="w-7 h-7 rounded-xl bg-slate-900 flex items-center justify-center text-white">
           <Shield className="w-3.5 h-3.5" />
         </div>
         <span className="font-extrabold text-sm tracking-tight text-slate-900">
           Rota<span className="text-emerald-600">Segura</span>
         </span>
-      </div>
+      </button>
 
       {/* Ações de Comunidade e Emergência */}
       <div className="flex items-center gap-1.5 sm:gap-2">

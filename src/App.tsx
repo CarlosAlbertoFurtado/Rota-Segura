@@ -13,6 +13,7 @@ import { WelcomeOnboardingModal } from './components/WelcomeOnboardingModal';
 import { LiveMonitorView } from './components/LiveMonitorView';
 import { SecurityMonitorModal } from './components/SecurityMonitorModal';
 import { CommunityWelcomeDrawer } from './components/CommunityWelcomeDrawer';
+import { LandingPage } from './components/LandingPage';
 
 import type {
   LocationPoint,
@@ -100,6 +101,13 @@ export function App() {
   const [isFeedModalOpen, setIsFeedModalOpen] = useState(false);
   const [isSecurityModalOpen, setIsSecurityModalOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState<boolean>(false);
+  const [showLanding, setShowLanding] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('app') !== 'true' && params.get('monitor') !== 'true';
+    }
+    return true;
+  });
   const [isMonitorMode, setIsMonitorMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -283,6 +291,22 @@ export function App() {
     );
   }
 
+  // Landing Page inicial explicativa (Versão Beta)
+  if (showLanding) {
+    return (
+      <>
+        <LandingPage
+          onEnterApp={() => setShowLanding(false)}
+          onOpenSOS={() => setIsSOSModalOpen(true)}
+        />
+        <SOSModal
+          isOpen={isSOSModalOpen}
+          onClose={() => setIsSOSModalOpen(false)}
+        />
+      </>
+    );
+  }
+
   return (
     <div className="flex flex-col h-screen w-screen bg-slate-50 text-slate-800 overflow-hidden select-none">
       {/* 1. Header Minimalista */}
@@ -293,6 +317,7 @@ export function App() {
         onOpenWelcomeModal={() => setShowWelcome(true)}
         onOpenSecurityModal={() => setIsSecurityModalOpen(true)}
         onOpenFeedModal={() => setIsFeedModalOpen(true)}
+        onOpenLanding={() => setShowLanding(true)}
       />
 
       {/* 2. Área do Mapa e Painéis Flutuantes */}
