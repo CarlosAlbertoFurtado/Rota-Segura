@@ -44,6 +44,9 @@ import {
   subscribeToRealtimeTips
 } from './services/supabaseService';
 
+const OFFICIAL_APP_URL = 'https://rota-red-beta.vercel.app/';
+const LANDING_PAGE_URL = 'https://landing-page-rota-segura.vercel.app/';
+
 export function App() {
   const [origin, setOrigin] = useState<LocationPoint>(INITIAL_LOCATIONS[0]);
   const [destination, setDestination] = useState<LocationPoint>(INITIAL_LOCATIONS[3]);
@@ -104,7 +107,14 @@ export function App() {
   const [showLanding, setShowLanding] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      return params.get('app') !== 'true' && params.get('monitor') !== 'true';
+      if (params.get('app') === 'true' || params.get('monitor') === 'true') {
+        return false;
+      }
+      // No domínio oficial do app, abre o mapa diretamente
+      if (window.location.hostname === 'rota-red-beta.vercel.app') {
+        return false;
+      }
+      return true;
     }
     return true;
   });
@@ -291,12 +301,28 @@ export function App() {
     );
   }
 
+  const handleEnterApp = () => {
+    if (typeof window !== 'undefined' && window.location.hostname.includes('landing-page')) {
+      window.location.href = `${OFFICIAL_APP_URL}?app=true`;
+      return;
+    }
+    setShowLanding(false);
+  };
+
+  const handleOpenLanding = () => {
+    if (typeof window !== 'undefined' && window.location.hostname === 'rota-red-beta.vercel.app') {
+      window.location.href = LANDING_PAGE_URL;
+      return;
+    }
+    setShowLanding(true);
+  };
+
   // Landing Page inicial explicativa (Versão Beta)
   if (showLanding) {
     return (
       <>
         <LandingPage
-          onEnterApp={() => setShowLanding(false)}
+          onEnterApp={handleEnterApp}
           onOpenSOS={() => setIsSOSModalOpen(true)}
         />
         <SOSModal
@@ -317,7 +343,7 @@ export function App() {
         onOpenWelcomeModal={() => setShowWelcome(true)}
         onOpenSecurityModal={() => setIsSecurityModalOpen(true)}
         onOpenFeedModal={() => setIsFeedModalOpen(true)}
-        onOpenLanding={() => setShowLanding(true)}
+        onOpenLanding={handleOpenLanding}
       />
 
       {/* 2. Área do Mapa e Painéis Flutuantes */}
