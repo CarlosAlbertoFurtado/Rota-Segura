@@ -9,6 +9,7 @@ import {
   Check,
   MapPin
 } from 'lucide-react';
+import { AppPreviewShowcase } from './AppPreviewShowcase';
 
 interface LandingPageProps {
   onEnterApp: () => void;
@@ -257,56 +258,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
               </div>
             </div>
 
-            {/* Coluna Direita: Cartão de Sororidade Real (Calor Humano) */}
-            <div className="lg:col-span-5 space-y-4 animate-fade-up" style={{ animationDelay: '0.12s' }}>
-              <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-xl shadow-stone-200/60 space-y-4">
-                <div className="flex items-center gap-3 pb-3 border-b border-stone-100">
-                  <img
-                    src="/logo.jpg"
-                    alt="Rota Segura"
-                    width={40}
-                    height={40}
-                    className="w-10 h-10 rounded-full object-cover ring-2 ring-teal-500/30 shrink-0"
-                  />
-                  <div>
-                    <p className="text-xs font-extrabold text-[#041B2D]">
-                      Mural de Cuidado &bull; Ao Vivo
-                    </p>
-                    <p className="text-[11px] text-slate-500">
-                      Relatos reais deixados no trajeto hoje
-                    </p>
-                  </div>
-                </div>
-
-                {/* Relato 1 - Gatilho de Pertencimento */}
-                <div className="bg-purple-50/70 border border-purple-200/70 rounded-2xl p-4 space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-purple-950">Camila R. &bull; Rua Augusta</span>
-                    <span className="text-[11px] text-purple-700 font-medium">Há 18 min</span>
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    "Meninas, desçam pela calçada da esquerda! O prédio do nº 1380 tem porteiro na entrada até 01h. A direita está escura por causa da obra."
-                  </p>
-                  <p className="text-[11px] font-semibold text-purple-900 pt-0.5">
-                    34 mulheres agradeceram esse aviso hoje
-                  </p>
-                </div>
-
-                {/* Relato 2 - Gatilho de Acolhimento 24h */}
-                <div className="bg-rose-50/80 border border-rose-200/70 rounded-2xl p-4 flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-bold text-rose-950">
-                      Droga Raia 24h a 80 metros
-                    </p>
-                    <p className="text-[11px] text-rose-800 mt-0.5 leading-snug">
-                      Ponto de apoio iluminado aberto a noite toda no seu caminho.
-                    </p>
-                  </div>
-                  <span className="text-[10px] font-bold bg-white text-rose-700 border border-rose-200 px-2.5 py-1 rounded-full shrink-0">
-                    Aberto 24h
-                  </span>
-                </div>
-              </div>
+            {/* Coluna Direita: Cartão de Visitas Vivo (Simulação Realista do App no Celular) */}
+            <div className="lg:col-span-5 animate-fade-up" style={{ animationDelay: '0.12s' }}>
+              <AppPreviewShowcase />
             </div>
           </div>
         </section>
