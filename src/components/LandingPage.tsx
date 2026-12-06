@@ -27,8 +27,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
 
   useEffect(() => {
     if (!showIntro) return;
-    const exitTimer = setTimeout(() => setIntroExiting(true), 1700);
-    const hideTimer = setTimeout(() => setShowIntro(false), 2300);
+    const exitTimer = setTimeout(() => setIntroExiting(true), 3400);
+    const hideTimer = setTimeout(() => setShowIntro(false), 4400);
     return () => {
       clearTimeout(exitTimer);
       clearTimeout(hideTimer);
@@ -75,7 +75,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
         <div
           role="dialog"
           aria-label="Apresentação Rota Segura"
-          className={`fixed inset-0 z-[100] bg-[#041B2D] flex flex-col items-center justify-center px-6 transition-all duration-600 ease-in-out ${
+          className={`fixed inset-0 z-[100] bg-[#041B2D] flex flex-col items-center justify-center px-6 transition-all duration-1000 ease-in-out ${
             introExiting ? '-translate-y-full opacity-95' : 'translate-y-0 opacity-100'
           }`}
         >
@@ -93,16 +93,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
             <div className="overflow-hidden">
               <p
                 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white animate-text-mask"
-                style={{ animationDelay: '0.2s' }}
+                style={{ animationDelay: '0.55s' }}
               >
                 Rota <span className="text-teal-300">Segura</span>
               </p>
             </div>
 
-            <div className="overflow-hidden mt-2">
+            <div className="overflow-hidden mt-2.5">
               <p
                 className="text-sm sm:text-base text-teal-100/90 font-normal animate-text-mask"
-                style={{ animationDelay: '0.42s' }}
+                style={{ animationDelay: '1.05s' }}
               >
                 Para você voltar para casa em paz.
               </p>

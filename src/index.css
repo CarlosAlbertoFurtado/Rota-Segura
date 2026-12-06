@@ -194,11 +194,11 @@
 }
 
 .animate-logo-entrance {
-  animation: logoEntrance 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: logoEntrance 1.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-text-mask {
-  animation: textMaskUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: textMaskUp 1.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-ring-expand {
