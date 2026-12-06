@@ -9,7 +9,6 @@ import {
   Check,
   MapPin
 } from 'lucide-react';
-import { CityLightCanvas } from './CityLightCanvas';
 
 interface LandingPageProps {
   onEnterApp: () => void;
@@ -68,9 +67,34 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
   };
 
   return (
-    <div className="min-h-screen relative bg-gradient-to-b from-[#FAF8FC] via-[#FFF9F9] to-[#F4FBF9] text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
-      {/* Fundo Interativo de Rede Urbana e Cometas de Luz (60fps Canvas) */}
-      <CityLightCanvas />
+    <div className="min-h-screen relative bg-[#FDFBF9] text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
+      {/* Fundo Arquitetônico Sutil (Mesh suave + Dot-Matrix com máscara radial) */}
+      <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div
+          className="animate-orb-1 absolute -top-40 left-[10%] w-[680px] h-[520px] rounded-full blur-[130px] opacity-60"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(20, 184, 166, 0.14) 0%, rgba(168, 85, 247, 0.08) 55%, transparent 80%)'
+          }}
+        />
+        <div
+          className="animate-orb-2 absolute top-[15%] right-[-8%] w-[560px] h-[560px] rounded-full blur-[130px] opacity-55"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(244, 63, 94, 0.10) 0%, rgba(251, 191, 36, 0.05) 60%, transparent 80%)'
+          }}
+        />
+        {/* Matriz de pontos arquitetônica com máscara suave que desaparece nas bordas */}
+        <div
+          className="absolute inset-0 opacity-[0.35]"
+          style={{
+            backgroundImage: 'radial-gradient(#94A3B8 1px, transparent 1px)',
+            backgroundSize: '28px 28px',
+            maskImage: 'radial-gradient(ellipse 80% 60% at 50% 25%, #000 35%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(ellipse 80% 60% at 50% 25%, #000 35%, transparent 100%)'
+          }}
+        />
+      </div>
       {/* =========================================================
           0. ABERTURA RÁPIDA E ACOLHEDORA
       ========================================================== */}
@@ -333,7 +357,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
             </div>
 
             <div className="grid sm:grid-cols-2 gap-6">
-              <div className="bg-white/85 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-sm">
+              <div className="bg-white/90 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
                 <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
@@ -345,7 +369,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </p>
               </div>
 
-              <div className="bg-white/85 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-sm">
+              <div className="bg-white/90 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
                 <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
                   <Volume2 className="w-5 h-5" />
                 </div>
@@ -357,7 +381,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </p>
               </div>
 
-              <div className="bg-white/85 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-sm">
+              <div className="bg-white/90 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
                 <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-800 flex items-center justify-center">
                   <HeartHandshake className="w-5 h-5" />
                 </div>
@@ -369,7 +393,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </p>
               </div>
 
-              <div className="bg-white/85 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-sm">
+              <div className="bg-white/90 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-300">
                 <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center">
                   <Share2 className="w-5 h-5" />
                 </div>
