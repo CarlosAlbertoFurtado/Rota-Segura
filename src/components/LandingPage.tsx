@@ -184,12 +184,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </span>
               </div>
 
-              <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.1] text-[#041B2D]">
+              <h1 className="font-display text-3xl sm:text-[42px] lg:text-[44px] font-extrabold tracking-tight leading-[1.12] text-[#041B2D] [text-wrap:balance]">
                 Você não deveria segurar a chave entre os dedos para voltar para casa.
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-                Tirar o fone ao virar a esquina, fingir uma ligação, mandar a localização para uma amiga só para andar três quarteirões. O <strong className="text-[#041B2D] font-semibold">Rota Segura</strong> mostra qual caminho está iluminado, vivo e validado por outras mulheres antes mesmo de você sair da porta.
+              <p className="text-base sm:text-[17px] text-slate-600 leading-relaxed max-w-[540px] [text-wrap:pretty]">
+                Tirar o fone na esquina, fingir ligação ou mandar sua localização só para andar três quarteirões. O <strong className="text-[#041B2D] font-semibold">Rota Segura</strong> mostra o caminho iluminado e validado por outras mulheres antes de você sair.
               </p>
 
               {/* CTA Principal + Quebra de Fricção */}
@@ -290,22 +290,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
           ref={addRevealRef}
           className="reveal-section max-w-5xl mx-auto px-5 py-16 sm:py-24"
         >
-          <div className="grid md:grid-cols-12 gap-8 items-start">
+          <div className="grid md:grid-cols-12 gap-8 md:gap-12 items-start">
             <div className="md:col-span-5">
               <p className="text-xs font-bold uppercase tracking-wider text-purple-900 mb-2">
                 A nossa realidade
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#041B2D] leading-tight">
-                Você não precisa mudar seus horários para ter paz no caminho.
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#041B2D] leading-[1.18] [text-wrap:balance]">
+                Você não precisa mudar seus horários para voltar em paz.
               </h2>
             </div>
 
-            <div className="md:col-span-7 space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed">
+            <div className="md:col-span-7 space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed [text-wrap:pretty]">
               <p>
-                Quem volta da faculdade ou do trabalho à noite sabe: o aplicativo de mapa comum manda você cortar por uma rua vazia só para economizar dois minutos.
+                Quem volta da faculdade ou do trabalho à noite sabe que os mapas comuns mandam você cortar por ruas vazias só para economizar dois minutos no relógio.
               </p>
               <p>
-                No <strong className="text-[#041B2D]">Rota Segura</strong>, o critério é outro. Quando uma mulher avisa sobre um poste queimado, um trecho deserto ou uma portaria segura, ela protege dezenas de outras mulheres que vão passar por ali na mesma noite.
+                No <strong className="text-[#041B2D]">Rota Segura</strong>, o critério é a sua proteção. Quando uma mulher avisa sobre um poste queimado, um trecho deserto ou uma portaria segura, ela protege dezenas de outras que passam ali na mesma noite.
               </p>
             </div>
           </div>
@@ -320,11 +320,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
           className="reveal-section bg-[#FAF7F5] border-y border-stone-200/80 py-16 sm:py-24"
         >
           <div className="max-w-5xl mx-auto px-5">
-            <div className="max-w-2xl mb-12">
+            <div className="max-w-xl mb-12">
               <p className="text-xs font-bold uppercase tracking-wider text-purple-900 mb-2">
                 Na prática
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#041B2D]">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#041B2D] leading-tight [text-wrap:balance]">
                 Pensado para você não caminhar no escuro nem expor o celular
               </h2>
             </div>
@@ -334,11 +334,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
-                <h3 className="font-display text-base font-bold text-[#041B2D]">
+                <h3 className="font-display text-base font-bold text-[#041B2D] [text-wrap:balance]">
                   Escolha o trajeto mais iluminado
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Compare a Rota Segura com a Direta e a Rápida. Veja farmácias 24h, postos iluminados e bases policiais antes de dar o primeiro passo.
+                <p className="text-sm text-slate-600 leading-relaxed [text-wrap:pretty]">
+                  Compare a Rota Segura com a Direta e a Rápida e veja farmácias 24h, postos iluminados e bases policiais antes de sair.
                 </p>
               </div>
 
@@ -346,11 +346,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
                   <Volume2 className="w-5 h-5" />
                 </div>
-                <h3 className="font-display text-base font-bold text-[#041B2D]">
+                <h3 className="font-display text-base font-bold text-[#041B2D] [text-wrap:balance]">
                   Voz em português no seu fone
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Guarde o celular na bolsa ou no bolso. O GPS acompanha seus passos e a voz guia você rua a rua em tempo real.
+                <p className="text-sm text-slate-600 leading-relaxed [text-wrap:pretty]">
+                  Guarde o celular na bolsa ou no bolso. O GPS acompanha seus passos enquanto a voz guia você rua a rua em tempo real.
                 </p>
               </div>
 
@@ -358,11 +358,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-800 flex items-center justify-center">
                   <HeartHandshake className="w-5 h-5" />
                 </div>
-                <h3 className="font-display text-base font-bold text-[#041B2D]">
+                <h3 className="font-display text-base font-bold text-[#041B2D] [text-wrap:balance]">
                   Uma mulher protege a próxima
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Deixe dicas rápidas sobre qual calçada tem mais movimento, portarias com vigia ou alertas de iluminação para quem vem depois.
+                <p className="text-sm text-slate-600 leading-relaxed [text-wrap:pretty]">
+                  Deixe dicas sobre qual calçada tem mais movimento, portarias com vigia ou alertas de iluminação para quem vem depois.
                 </p>
               </div>
 
@@ -370,11 +370,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center">
                   <Share2 className="w-5 h-5" />
                 </div>
-                <h3 className="font-display text-base font-bold text-[#041B2D]">
+                <h3 className="font-display text-base font-bold text-[#041B2D] [text-wrap:balance]">
                   Link do Anjo e 190 em 1 toque
                 </h3>
-                <p className="text-sm text-slate-600 leading-relaxed">
-                  Envie seu trajeto pelo WhatsApp para uma amiga ou familiar e tenha ligação rápida para 190 e 180 sempre visível.
+                <p className="text-sm text-slate-600 leading-relaxed [text-wrap:pretty]">
+                  Envie seu trajeto pelo WhatsApp para uma amiga ou familiar e mantenha a ligação direta para 190 e 180 sempre visível.
                 </p>
               </div>
             </div>
@@ -404,12 +404,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </span>
               </div>
 
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold leading-snug">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold leading-snug [text-wrap:balance]">
                 Esta é a nossa primeira versão — e ela só fica completa com você.
               </h2>
 
-              <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
-                O site está em <strong className="text-white">versão Beta</strong> e em evolução constante. O mapa, a voz por GPS e a rede colaborativa já funcionam hoje, e ainda vamos adicionar muitas funções novas, mais bairros e recursos sugeridos pelas primeiras mulheres que usarem.
+              <p className="text-sm sm:text-base text-slate-200 leading-relaxed [text-wrap:pretty]">
+                O site está em <strong className="text-white">versão Beta</strong> e em evolução constante. O mapa, a voz por GPS e a rede colaborativa já funcionam hoje, e ainda vamos adicionar muitas funções novas e mais bairros sugeridos por vocês.
               </p>
 
               <div className="flex flex-wrap items-center gap-4 text-xs text-teal-200 pt-1">
