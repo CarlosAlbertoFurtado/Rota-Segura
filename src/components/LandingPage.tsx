@@ -10,6 +10,7 @@ import {
   MapPin
 } from 'lucide-react';
 import { AppPreviewShowcase } from './AppPreviewShowcase';
+import { CityNetworkBackground } from './CityNetworkBackground';
 
 interface LandingPageProps {
   onEnterApp: () => void;
@@ -68,34 +69,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
   };
 
   return (
-    <div className="min-h-screen relative bg-[#FDFBF9] text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
-      {/* Fundo Arquitetônico Sutil (Mesh suave + Dot-Matrix com máscara radial) */}
-      <div aria-hidden="true" className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-        <div
-          className="animate-orb-1 absolute -top-40 left-[10%] w-[680px] h-[520px] rounded-full blur-[130px] opacity-60"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(20, 184, 166, 0.14) 0%, rgba(168, 85, 247, 0.08) 55%, transparent 80%)'
-          }}
-        />
-        <div
-          className="animate-orb-2 absolute top-[15%] right-[-8%] w-[560px] h-[560px] rounded-full blur-[130px] opacity-55"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(244, 63, 94, 0.10) 0%, rgba(251, 191, 36, 0.05) 60%, transparent 80%)'
-          }}
-        />
-        {/* Matriz de pontos arquitetônica com máscara suave que desaparece nas bordas */}
-        <div
-          className="absolute inset-0 opacity-[0.35]"
-          style={{
-            backgroundImage: 'radial-gradient(#94A3B8 1px, transparent 1px)',
-            backgroundSize: '28px 28px',
-            maskImage: 'radial-gradient(ellipse 80% 60% at 50% 25%, #000 35%, transparent 100%)',
-            WebkitMaskImage: 'radial-gradient(ellipse 80% 60% at 50% 25%, #000 35%, transparent 100%)'
-          }}
-        />
-      </div>
+    <div className="min-h-screen relative text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
+      {/* Fundo Animado de Rede Viva da Cidade (Canvas 60fps + Micro-sinais) */}
+      <CityNetworkBackground />
       {/* =========================================================
           0. ABERTURA RÁPIDA E ACOLHEDORA
       ========================================================== */}
