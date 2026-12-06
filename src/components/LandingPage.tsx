@@ -67,31 +67,31 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
   };
 
   return (
-    <div className="min-h-screen relative bg-[#FAF7F5] text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
+    <div className="min-h-screen relative text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
       {/* =========================================================
-          FUNDO ANIMADO CONTÍNUO EM TODA A LANDING PAGE
+          FUNDO ANIMADO VISÍVEL EM TODA A LANDING PAGE
       ========================================================== */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-gradient-to-br from-[#F3E8FF] via-[#FFF1F2] to-[#E6FFFA]"
       >
-        {/* Esferas suaves de luz ambiente (Turquesa + Ameixa + Coral) */}
+        {/* Esferas vivas de luz ambiente em movimento */}
         <div
-          className="animate-orb-1 absolute -top-28 -left-24 w-[460px] h-[460px] rounded-full blur-[110px]"
-          style={{ background: 'rgba(45, 212, 191, 0.20)' }}
+          className="animate-orb-1 absolute -top-24 -left-20 w-[440px] h-[440px] rounded-full blur-[80px]"
+          style={{ background: 'rgba(20, 184, 166, 0.34)' }}
         />
         <div
-          className="animate-orb-2 absolute top-[22%] -right-24 w-[520px] h-[520px] rounded-full blur-[120px]"
-          style={{ background: 'rgba(168, 85, 247, 0.14)' }}
+          className="animate-orb-2 absolute top-[20%] -right-24 w-[480px] h-[480px] rounded-full blur-[85px]"
+          style={{ background: 'rgba(147, 51, 234, 0.26)' }}
         />
         <div
-          className="animate-orb-3 absolute -bottom-32 left-[18%] w-[500px] h-[500px] rounded-full blur-[120px]"
-          style={{ background: 'rgba(244, 63, 94, 0.12)' }}
+          className="animate-orb-3 absolute -bottom-28 left-[15%] w-[460px] h-[460px] rounded-full blur-[85px]"
+          style={{ background: 'rgba(244, 63, 94, 0.22)' }}
         />
 
-        {/* Linhas sutis de rotas iluminadas fluindo ao fundo */}
+        {/* Linhas de rotas iluminadas fluindo continuamente ao fundo */}
         <svg
-          className="w-full h-full opacity-[0.28]"
+          className="w-full h-full opacity-55"
           viewBox="0 0 1440 900"
           preserveAspectRatio="none"
           fill="none"
@@ -100,22 +100,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
           <path
             d="M -60 180 C 280 120, 420 340, 760 260 C 1080 185, 1240 360, 1520 220"
             stroke="#0D9488"
-            strokeWidth="1.5"
+            strokeWidth="2.5"
             className="animate-path-flow"
           />
           <path
-            d="M -40 560 C 310 640, 560 410, 890 520 C 1180 615, 1300 460, 1500 540"
-            stroke="#6B21A8"
-            strokeWidth="1.25"
+            d="M -40 520 C 310 610, 560 390, 890 500 C 1180 595, 1300 440, 1500 520"
+            stroke="#7E22CE"
+            strokeWidth="2.2"
+            className="animate-path-flow"
+            style={{ animationDuration: '28s' }}
+          />
+          <path
+            d="M -50 760 C 340 680, 640 820, 980 720 C 1220 650, 1340 770, 1510 710"
+            stroke="#E11D48"
+            strokeWidth="2"
             className="animate-path-flow"
             style={{ animationDuration: '34s' }}
-          />
-          <path
-            d="M -50 780 C 340 700, 640 840, 980 740 C 1220 670, 1340 790, 1510 730"
-            stroke="#E11D48"
-            strokeWidth="1.15"
-            className="animate-path-flow"
-            style={{ animationDuration: '40s' }}
           />
         </svg>
       </div>
