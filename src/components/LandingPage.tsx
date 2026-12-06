@@ -9,6 +9,7 @@ import {
   Check,
   MapPin
 } from 'lucide-react';
+import { CityLightCanvas } from './CityLightCanvas';
 
 interface LandingPageProps {
   onEnterApp: () => void;
@@ -67,96 +68,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
   };
 
   return (
-    <div className="min-h-screen relative text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
-      {/* =========================================================
-          FUNDO ANIMADO ESTRATÉGICO (MAPA VIVO + ROTA SEGURA + GPS)
-      ========================================================== */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-gradient-to-b from-[#F4FBF9] via-[#FAF8FC] to-[#F4F7FB]"
-      >
-        {/* Malha sutil de quarteirões urbanos (referência direta ao mapa do app) */}
-        <div
-          className="absolute inset-0 opacity-[0.35]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px), linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px)',
-            backgroundSize: '72px 72px'
-          }}
-        />
-
-        {/* Mapa vetorial animado: desvio do ponto escuro + GPS ao vivo + pontos 24h */}
-        <svg
-          className="w-full h-full opacity-75"
-          viewBox="0 0 1440 900"
-          preserveAspectRatio="xMidYMid slice"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {/* Ruas secundárias da cidade */}
-          <path d="M 120 0 V 900 M 420 0 V 900 M 720 0 V 900 M 1020 0 V 900 M 1320 0 V 900" stroke="#E2E8F0" strokeWidth="1.5" />
-          <path d="M 0 160 H 1440 M 0 380 H 1440 M 0 600 H 1440 M 0 800 H 1440" stroke="#E2E8F0" strokeWidth="1.5" />
-
-          {/* Trecho curto escuro evitado (linha pontilhada discreta) */}
-          <path
-            d="M 420 600 L 720 600 L 720 380 L 1020 380"
-            stroke="#CBD5E1"
-            strokeWidth="2.5"
-            strokeDasharray="6 8"
-          />
-
-          {/* Alerta de trecho escuro evitado (pulso suave) */}
-          <circle cx="720" cy="490" r="18" fill="#FB7185" fillOpacity="0.16">
-            <animate attributeName="r" values="12;24;12" dur="3.6s" repeatCount="indefinite" />
-            <animate attributeName="fill-opacity" values="0.22;0.04;0.22" dur="3.6s" repeatCount="indefinite" />
-          </circle>
-          <circle cx="720" cy="490" r="5" fill="#E11D48" fillOpacity="0.65" />
-
-          {/* Rota Segura Iluminada (desvia do ponto escuro e passa pelos apoios 24h) */}
-          <path
-            id="bgSafeRoute"
-            d="M 120 760 L 420 760 L 420 600 L 420 380 L 420 160 L 1020 160 L 1020 380 L 1320 380 L 1320 140"
-            stroke="#0D9488"
-            strokeWidth="3"
-            strokeOpacity="0.32"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M 120 760 L 420 760 L 420 600 L 420 380 L 420 160 L 1020 160 L 1020 380 L 1320 380 L 1320 140"
-            stroke="#14B8A6"
-            strokeWidth="3"
-            strokeOpacity="0.55"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="animate-path-flow"
-          />
-
-          {/* Pontos de Apoio 24h iluminados ao longo da rota */}
-          <g>
-            <circle cx="420" cy="380" r="16" fill="#0D9488" fillOpacity="0.14">
-              <animate attributeName="r" values="10;20;10" dur="4s" repeatCount="indefinite" />
-            </circle>
-            <circle cx="420" cy="380" r="5.5" fill="#0D9488" stroke="#FFFFFF" strokeWidth="2" />
-          </g>
-
-          <g>
-            <circle cx="1020" cy="160" r="16" fill="#7E22CE" fillOpacity="0.14">
-              <animate attributeName="r" values="10;20;10" dur="4.5s" repeatCount="indefinite" />
-            </circle>
-            <circle cx="1020" cy="160" r="5.5" fill="#7E22CE" stroke="#FFFFFF" strokeWidth="2" />
-          </g>
-
-          {/* Ponto Verde de GPS ao Vivo percorrendo a Rota Segura */}
-          <g>
-            <circle r="14" fill="#10B981" fillOpacity="0.24" />
-            <circle r="6.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="2.5" />
-            <animateMotion dur="18s" repeatCount="indefinite" rotate="auto">
-              <mpath href="#bgSafeRoute" />
-            </animateMotion>
-          </g>
-        </svg>
-      </div>
+    <div className="min-h-screen relative bg-gradient-to-b from-[#FAF8FC] via-[#FFF9F9] to-[#F4FBF9] text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
+      {/* Fundo Interativo de Rede Urbana e Cometas de Luz (60fps Canvas) */}
+      <CityLightCanvas />
       {/* =========================================================
           0. ABERTURA RÁPIDA E ACOLHEDORA
       ========================================================== */}
