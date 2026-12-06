@@ -58,7 +58,7 @@ export const AppPreviewShowcase: React.FC = () => {
   const livePos = SAFE_ROUTE_COORDS[stepIdx];
 
   return (
-    <div className="relative mx-auto w-full max-w-[350px]">
+    <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[350px]">
       {/* Brilho sutil atrás do aparelho */}
       <div
         aria-hidden="true"
@@ -88,7 +88,7 @@ export const AppPreviewShowcase: React.FC = () => {
           </div>
 
           {/* Mapa Real (Leaflet + OpenStreetMap) */}
-          <div className="relative h-56 w-full bg-slate-100 overflow-hidden">
+          <div className="relative h-44 sm:h-56 w-full bg-slate-100 overflow-hidden">
             <MapContainer
               center={[-23.5562, -46.6585]}
               zoom={15}
