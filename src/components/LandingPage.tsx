@@ -184,11 +184,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </span>
               </div>
 
-              <h1 className="font-display text-3xl sm:text-[42px] lg:text-[44px] font-extrabold tracking-tight leading-[1.12] text-[#041B2D] [text-wrap:balance]">
-                Você não deveria segurar a chave entre os dedos para voltar para casa.
+              <h1 className="font-display text-3xl sm:text-[40px] lg:text-[42px] font-extrabold tracking-tight leading-[1.15] text-[#041B2D]">
+                Você não deveria segurar
+                <br className="hidden sm:block" /> a chave entre os dedos
+                <br className="hidden sm:block" /> para voltar para casa.
               </h1>
 
-              <p className="text-base sm:text-[17px] text-slate-600 leading-relaxed max-w-[540px] [text-wrap:pretty]">
+              <p className="text-base text-slate-600 leading-relaxed max-w-[500px] [text-wrap:pretty]">
                 Tirar o fone na esquina, fingir ligação ou mandar sua localização só para andar três quarteirões. O <strong className="text-[#041B2D] font-semibold">Rota Segura</strong> mostra o caminho iluminado e validado por outras mulheres antes de você sair.
               </p>
 
@@ -290,25 +292,22 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
           ref={addRevealRef}
           className="reveal-section max-w-5xl mx-auto px-5 py-16 sm:py-24"
         >
-          <p className="text-xs font-bold uppercase tracking-wider text-purple-900 mb-3">
-            A nossa realidade
-          </p>
+          <div className="max-w-3xl mb-10">
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-900 mb-3">
+              A nossa realidade
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#041B2D] leading-[1.2] [text-wrap:balance]">
+              Você não precisa mudar seus horários para voltar em paz.
+            </h2>
+          </div>
 
-          <div className="grid md:grid-cols-12 gap-8 md:gap-12 items-start">
-            <div className="md:col-span-5">
-              <h2 className="font-display text-2xl sm:text-[28px] font-extrabold text-[#041B2D] leading-[1.2] [text-wrap:balance]">
-                Você não precisa mudar seus horários para voltar em paz.
-              </h2>
-            </div>
-
-            <div className="md:col-span-7 space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed [text-wrap:pretty]">
-              <p>
-                Quem volta da faculdade ou do trabalho à noite sabe que os mapas comuns mandam cortar por ruas vazias só para ganhar dois minutos.
-              </p>
-              <p>
-                No <strong className="text-[#041B2D]">Rota Segura</strong>, o critério é a sua proteção. Quando uma mulher avisa sobre um poste queimado ou uma portaria segura, ela protege dezenas de outras na mesma noite.
-              </p>
-            </div>
+          <div className="grid md:grid-cols-2 gap-8 md:gap-12 pt-8 border-t border-stone-200/80 text-sm sm:text-base text-slate-600 leading-relaxed [text-wrap:pretty]">
+            <p>
+              Quem volta da faculdade ou do trabalho à noite sabe que os mapas comuns mandam cortar por ruas vazias só para ganhar dois minutos.
+            </p>
+            <p>
+              No <strong className="text-[#041B2D]">Rota Segura</strong>, o critério é a sua proteção. Ao avisar sobre um poste queimado ou portaria segura, você protege dezenas de mulheres na mesma noite.
+            </p>
           </div>
         </section>
 
