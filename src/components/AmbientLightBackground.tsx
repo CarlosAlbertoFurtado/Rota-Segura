@@ -13,19 +13,19 @@ interface BokehLight {
 }
 
 const LIGHTS: BokehLight[] = [
-  { nx: 0.12, ny: 0.18, radius: 110, color: '20, 184, 166', alpha: 0.16, vx: 0.008, vy: 0.005, depth: 0.18, phase: 0.0 },
-  { nx: 0.85, ny: 0.14, radius: 135, color: '147, 51, 234', alpha: 0.13, vx: -0.006, vy: 0.007, depth: 0.25, phase: 1.2 },
-  { nx: 0.52, ny: 0.26, radius: 90, color: '245, 158, 11', alpha: 0.11, vx: 0.005, vy: -0.004, depth: 0.12, phase: 2.4 },
-  { nx: 0.22, ny: 0.52, radius: 140, color: '244, 63, 94', alpha: 0.12, vx: 0.007, vy: -0.006, depth: 0.22, phase: 3.1 },
-  { nx: 0.78, ny: 0.48, radius: 120, color: '20, 184, 166', alpha: 0.14, vx: -0.007, vy: -0.005, depth: 0.15, phase: 0.8 },
-  { nx: 0.10, ny: 0.82, radius: 130, color: '147, 51, 234', alpha: 0.12, vx: 0.006, vy: 0.004, depth: 0.20, phase: 4.1 },
-  { nx: 0.62, ny: 0.78, radius: 150, color: '245, 158, 11', alpha: 0.10, vx: -0.005, vy: 0.006, depth: 0.28, phase: 1.9 },
-  { nx: 0.90, ny: 0.86, radius: 105, color: '244, 63, 94', alpha: 0.12, vx: -0.006, vy: -0.005, depth: 0.16, phase: 2.7 },
-  // Luzes menores em primeiro plano (efeito bokeh de rua iluminada)
-  { nx: 0.36, ny: 0.12, radius: 34, color: '245, 158, 11', alpha: 0.18, vx: 0.010, vy: 0.004, depth: 0.35, phase: 0.5 },
-  { nx: 0.68, ny: 0.32, radius: 26, color: '20, 184, 166', alpha: 0.20, vx: -0.009, vy: 0.006, depth: 0.40, phase: 2.2 },
-  { nx: 0.16, ny: 0.68, radius: 30, color: '244, 63, 94', alpha: 0.16, vx: 0.008, vy: -0.007, depth: 0.38, phase: 3.7 },
-  { nx: 0.82, ny: 0.66, radius: 38, color: '245, 158, 11', alpha: 0.15, vx: -0.008, vy: -0.005, depth: 0.32, phase: 1.4 }
+  { nx: 0.12, ny: 0.16, radius: 130, color: '45, 212, 191', alpha: 0.22, vx: 0.006, vy: 0.004, depth: 0.18, phase: 0.0 },
+  { nx: 0.86, ny: 0.14, radius: 150, color: '168, 85, 247', alpha: 0.24, vx: -0.005, vy: 0.006, depth: 0.24, phase: 1.2 },
+  { nx: 0.48, ny: 0.28, radius: 100, color: '251, 191, 36', alpha: 0.16, vx: 0.004, vy: -0.003, depth: 0.12, phase: 2.4 },
+  { nx: 0.20, ny: 0.54, radius: 145, color: '244, 114, 182', alpha: 0.18, vx: 0.005, vy: -0.005, depth: 0.22, phase: 3.1 },
+  { nx: 0.80, ny: 0.52, radius: 135, color: '45, 212, 191', alpha: 0.20, vx: -0.006, vy: -0.004, depth: 0.16, phase: 0.8 },
+  { nx: 0.14, ny: 0.84, radius: 140, color: '168, 85, 247', alpha: 0.20, vx: 0.005, vy: 0.003, depth: 0.20, phase: 4.1 },
+  { nx: 0.64, ny: 0.80, radius: 155, color: '251, 191, 36', alpha: 0.15, vx: -0.004, vy: 0.005, depth: 0.26, phase: 1.9 },
+  { nx: 0.90, ny: 0.86, radius: 115, color: '244, 114, 182', alpha: 0.18, vx: -0.005, vy: -0.004, depth: 0.16, phase: 2.7 },
+  // Pontos de luz menores (efeito bokeh de postes na avenida)
+  { nx: 0.34, ny: 0.12, radius: 28, color: '251, 191, 36', alpha: 0.32, vx: 0.008, vy: 0.003, depth: 0.35, phase: 0.5 },
+  { nx: 0.68, ny: 0.34, radius: 22, color: '45, 212, 191', alpha: 0.35, vx: -0.007, vy: 0.005, depth: 0.40, phase: 2.2 },
+  { nx: 0.16, ny: 0.68, radius: 26, color: '244, 114, 182', alpha: 0.28, vx: 0.007, vy: -0.005, depth: 0.38, phase: 3.7 },
+  { nx: 0.82, ny: 0.66, radius: 32, color: '251, 191, 36', alpha: 0.28, vx: -0.007, vy: -0.004, depth: 0.32, phase: 1.4 }
 ];
 
 export const AmbientLightBackground: React.FC = () => {
@@ -77,17 +77,17 @@ export const AmbientLightBackground: React.FC = () => {
           light.ny = (light.ny + light.vy * dt + 1) % 1;
         }
 
-        const parallaxOffset = ((scrollY * light.depth) % (height + light.radius * 2));
+        const parallaxOffset = (scrollY * light.depth) % (height + light.radius * 2);
         const x = light.nx * width;
         let y = (light.ny * height - parallaxOffset + height * 2) % (height + light.radius * 2) - light.radius;
         if (y < -light.radius) y += height + light.radius * 2;
 
-        const breathe = prefersReducedMotion ? 1 : 0.88 + Math.sin(t * 0.9 + light.phase) * 0.12;
+        const breathe = prefersReducedMotion ? 1 : 0.86 + Math.sin(t * 0.9 + light.phase) * 0.14;
         const r = light.radius * breathe;
 
         const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
-        grad.addColorStop(0, `rgba(${light.color}, ${(light.alpha * 1.15).toFixed(3)})`);
-        grad.addColorStop(0.45, `rgba(${light.color}, ${(light.alpha * 0.55).toFixed(3)})`);
+        grad.addColorStop(0, `rgba(${light.color}, ${(light.alpha * 1.1).toFixed(3)})`);
+        grad.addColorStop(0.45, `rgba(${light.color}, ${(light.alpha * 0.45).toFixed(3)})`);
         grad.addColorStop(1, `rgba(${light.color}, 0)`);
 
         ctx.fillStyle = grad;
@@ -117,7 +117,7 @@ export const AmbientLightBackground: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-gradient-to-br from-[#F7F2FF] via-[#FFF7F8] to-[#EEFCF8]"
+      className="fixed inset-0 z-0 pointer-events-none overflow-hidden bg-gradient-to-br from-[#120A24] via-[#1B1035] to-[#041B2D]"
     >
       <canvas ref={canvasRef} className="w-full h-full block" />
     </div>
