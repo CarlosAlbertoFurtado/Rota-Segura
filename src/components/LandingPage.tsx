@@ -67,7 +67,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
   };
 
   return (
-    <div className="min-h-screen bg-white text-[#041B2D] font-sans antialiased selection:bg-teal-200 selection:text-[#041B2D] overflow-x-hidden">
+    <div className="min-h-screen bg-[#FFFDF9] text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
       {/* =========================================================
           0. ABERTURA RÁPIDA E ACOLHEDORA
       ========================================================== */}
@@ -101,10 +101,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
 
             <div className="overflow-hidden mt-2.5">
               <p
-                className="text-sm sm:text-base text-teal-100/90 font-normal animate-text-mask"
+                className="text-sm sm:text-base text-teal-100/95 font-medium tracking-wide animate-text-mask"
                 style={{ animationDelay: '1.05s' }}
               >
-                Para você voltar para casa em paz.
+                Nunca mais caminhe sozinha.
               </p>
             </div>
           </div>
@@ -122,7 +122,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
       {/* =========================================================
           1. NAVBAR CLARA, LEVE E CONFIÁVEL
       ========================================================== */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+      <header className="sticky top-0 z-50 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-stone-200/80">
         <div className="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
           <a href="#" className="flex items-center gap-2.5 focus:outline-none">
             <img
@@ -135,15 +135,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
             <span className="font-display font-extrabold text-base tracking-tight text-[#041B2D]">
               Rota<span className="text-teal-700">Segura</span>
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-wider bg-teal-50 text-teal-800 border border-teal-200 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold uppercase tracking-wider bg-purple-50 text-purple-900 border border-purple-200 px-2 py-0.5 rounded-full">
               Beta
             </span>
           </a>
 
           <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
-            <a href="#identificacao" className="hover:text-[#041B2D] transition">Por que usar</a>
-            <a href="#como-protege" className="hover:text-[#041B2D] transition">Como funciona</a>
-            <a href="#beta" className="hover:text-[#041B2D] transition">Versão Beta</a>
+            <a href="#identificacao" className="hover:text-[#3B0764] transition">Por que usar</a>
+            <a href="#como-protege" className="hover:text-[#3B0764] transition">Como funciona</a>
+            <a href="#beta" className="hover:text-[#3B0764] transition">Versão Beta</a>
           </nav>
 
           <div className="flex items-center gap-2.5">
@@ -160,7 +160,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
             <button
               type="button"
               onClick={onEnterApp}
-              className="inline-flex items-center gap-2 bg-[#041B2D] hover:bg-teal-700 text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2.5 rounded-full transition active:scale-[0.98] min-h-[40px]"
+              className="inline-flex items-center gap-2 bg-[#3B0764] hover:bg-[#4C1D95] text-white text-xs sm:text-sm font-bold px-4 sm:px-5 py-2.5 rounded-full transition active:scale-[0.98] min-h-[40px]"
             >
               <span>Abrir mapa</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -171,16 +171,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
 
       <main>
         {/* =========================================================
-            2. HERO LUMINOSO E EMPÁTICO (PALETA SUAVE + LOGO EM DESTAQUE)
+            2. HERO ACOLHEDOR (CREME QUENTE + AMEIXA + TURQUESA DA LOGO)
         ========================================================== */}
-        <section className="bg-gradient-to-b from-[#F0FDFA] via-white to-white pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-slate-100">
+        <section className="bg-gradient-to-b from-[#FFF5F5] via-[#FFFDF9] to-[#FFFDF9] pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-stone-200/70">
           <div className="max-w-5xl mx-auto px-5 grid lg:grid-cols-12 gap-12 items-center">
             {/* Coluna Esquerda: Gatilho Emocional + Quebra de Objeções */}
             <div className="lg:col-span-7 space-y-6 animate-fade-up">
-              <div className="inline-flex items-center gap-2 bg-white border border-teal-200/80 px-3.5 py-1.5 rounded-full shadow-xs">
-                <span className="w-2 h-2 rounded-full bg-teal-500" />
-                <span className="text-xs font-semibold text-teal-900">
-                  Rede colaborativa feita por e para mulheres
+              <div className="inline-flex items-center gap-2 bg-purple-50 border border-purple-200/80 px-3.5 py-1.5 rounded-full shadow-xs">
+                <span className="w-2 h-2 rounded-full bg-rose-500" />
+                <span className="text-xs font-semibold text-purple-950">
+                  Rede de apoio feita por e para mulheres
                 </span>
               </div>
 
@@ -205,7 +205,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
 
                 <a
                   href="#como-protege"
-                  className="inline-flex items-center justify-center text-sm font-semibold text-slate-700 hover:text-teal-800 bg-white border border-slate-200 hover:border-teal-300 px-6 py-4 rounded-full transition min-h-[48px]"
+                  className="inline-flex items-center justify-center text-sm font-semibold text-[#3B0764] hover:text-teal-800 bg-white border border-purple-200/80 hover:border-teal-300 px-6 py-4 rounded-full transition min-h-[48px]"
                 >
                   Ver como funciona
                 </a>
@@ -214,15 +214,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
               {/* Redutores de Atrito (Zero Objeções) */}
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600 pt-1">
                 <span className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-teal-600" />
+                  <Check className="w-4 h-4 text-teal-700" />
                   100% gratuito
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-teal-600" />
+                  <Check className="w-4 h-4 text-teal-700" />
                   Direto no navegador, sem baixar nada
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-teal-600" />
+                  <Check className="w-4 h-4 text-teal-700" />
                   Sem cadastro demorado
                 </span>
               </div>
@@ -230,8 +230,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
 
             {/* Coluna Direita: Cartão de Sororidade Real (Calor Humano) */}
             <div className="lg:col-span-5 space-y-4 animate-fade-up" style={{ animationDelay: '0.12s' }}>
-              <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-xl shadow-slate-200/60 space-y-4">
-                <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
+              <div className="bg-white border border-stone-200/90 rounded-3xl p-5 sm:p-6 shadow-xl shadow-stone-200/60 space-y-4">
+                <div className="flex items-center gap-3 pb-3 border-b border-stone-100">
                   <img
                     src="/logo.jpg"
                     alt="Rota Segura"
@@ -250,21 +250,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </div>
 
                 {/* Relato 1 - Gatilho de Pertencimento */}
-                <div className="bg-[#F0FDFA] border border-teal-200/70 rounded-2xl p-4 space-y-1.5">
+                <div className="bg-purple-50/70 border border-purple-200/70 rounded-2xl p-4 space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-teal-950">Camila R. &bull; Rua Augusta</span>
-                    <span className="text-[11px] text-teal-700 font-medium">Há 18 min</span>
+                    <span className="font-bold text-purple-950">Camila R. &bull; Rua Augusta</span>
+                    <span className="text-[11px] text-purple-700 font-medium">Há 18 min</span>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                     "Meninas, desçam pela calçada da esquerda! O prédio do nº 1380 tem porteiro na entrada até 01h. A direita está escura por causa da obra."
                   </p>
-                  <p className="text-[11px] font-semibold text-teal-800 pt-0.5">
+                  <p className="text-[11px] font-semibold text-purple-900 pt-0.5">
                     34 mulheres agradeceram esse aviso hoje
                   </p>
                 </div>
 
                 {/* Relato 2 - Gatilho de Acolhimento 24h */}
-                <div className="bg-rose-50/70 border border-rose-200/70 rounded-2xl p-4 flex items-start justify-between gap-3">
+                <div className="bg-rose-50/80 border border-rose-200/70 rounded-2xl p-4 flex items-start justify-between gap-3">
                   <div>
                     <p className="text-xs font-bold text-rose-950">
                       Droga Raia 24h a 80 metros
@@ -292,7 +292,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
         >
           <div className="grid md:grid-cols-12 gap-8 items-start">
             <div className="md:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-purple-900 mb-2">
                 A nossa realidade
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#041B2D] leading-tight">
@@ -317,11 +317,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
         <section
           id="como-protege"
           ref={addRevealRef}
-          className="reveal-section bg-[#F8FAFC] border-y border-slate-200/80 py-16 sm:py-24"
+          className="reveal-section bg-[#FAF7F5] border-y border-stone-200/80 py-16 sm:py-24"
         >
           <div className="max-w-5xl mx-auto px-5">
             <div className="max-w-2xl mb-12">
-              <p className="text-xs font-bold uppercase tracking-wider text-teal-700 mb-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-purple-900 mb-2">
                 Na prática
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#041B2D]">
@@ -330,7 +330,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
             </div>
 
             <div className="grid sm:grid-cols-2 gap-6">
-              <div className="bg-white border border-slate-200/80 rounded-3xl p-6 space-y-2.5">
+              <div className="bg-white border border-stone-200/80 rounded-3xl p-6 space-y-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
@@ -342,7 +342,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </p>
               </div>
 
-              <div className="bg-white border border-slate-200/80 rounded-3xl p-6 space-y-2.5">
+              <div className="bg-white border border-stone-200/80 rounded-3xl p-6 space-y-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
                   <Volume2 className="w-5 h-5" />
                 </div>
@@ -354,8 +354,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </p>
               </div>
 
-              <div className="bg-white border border-slate-200/80 rounded-3xl p-6 space-y-2.5">
-                <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center">
+              <div className="bg-white border border-stone-200/80 rounded-3xl p-6 space-y-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-800 flex items-center justify-center">
                   <HeartHandshake className="w-5 h-5" />
                 </div>
                 <h3 className="font-display text-base font-bold text-[#041B2D]">
@@ -366,7 +366,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </p>
               </div>
 
-              <div className="bg-white border border-slate-200/80 rounded-3xl p-6 space-y-2.5">
+              <div className="bg-white border border-stone-200/80 rounded-3xl p-6 space-y-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center">
                   <Share2 className="w-5 h-5" />
                 </div>
@@ -382,14 +382,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
         </section>
 
         {/* =========================================================
-            5. CONVITE PARA O BETA (PERTENCIMENTO, NÃO LIMITAÇÃO)
+            5. CONVITE PARA O BETA (AMEIXA PROFUNDO + TURQUESA DA LOGO)
         ========================================================== */}
         <section
           id="beta"
           ref={addRevealRef}
           className="reveal-section max-w-5xl mx-auto px-5 py-16 sm:py-24"
         >
-          <div className="bg-[#041B2D] text-white rounded-[32px] p-8 sm:p-12 grid md:grid-cols-12 gap-8 items-center">
+          <div className="bg-gradient-to-br from-[#2E1065] via-[#1B1446] to-[#041B2D] text-white rounded-[32px] p-8 sm:p-12 grid md:grid-cols-12 gap-8 items-center shadow-xl">
             <div className="md:col-span-8 space-y-4">
               <div className="flex items-center gap-3">
                 <img
@@ -408,7 +408,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 Esta é a nossa primeira versão — e ela só fica completa com você.
               </h2>
 
-              <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
                 O site está em <strong className="text-white">versão Beta</strong> e em evolução constante. O mapa, a voz por GPS e a rede colaborativa já funcionam hoje, e ainda vamos adicionar muitas funções novas, mais bairros e recursos sugeridos pelas primeiras mulheres que usarem.
               </p>
 
@@ -437,7 +437,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
       {/* =========================================================
           6. RODAPÉ ACOLHEDOR E RESPONSÁVEL
       ========================================================== */}
-      <footer className="border-t border-slate-200 bg-white py-8">
+      <footer className="border-t border-stone-200 bg-[#FFFDF9] py-8">
         <div className="max-w-5xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2.5">
             <img
