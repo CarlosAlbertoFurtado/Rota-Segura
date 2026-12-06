@@ -218,3 +218,22 @@
 .animate-slogan-swap {
   animation: sloganSwap 3.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-logo-entrance,
+  .animate-text-mask,
+  .animate-ring-expand,
+  .animate-marquee,
+  .animate-slogan-swap,
+  .animate-float-slow,
+  .animate-beacon,
+  .animate-fade-up {
+    animation: none !important;
+  }
+
+  .reveal-section {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
