@@ -290,22 +290,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
           ref={addRevealRef}
           className="reveal-section max-w-5xl mx-auto px-5 py-16 sm:py-24"
         >
+          <p className="text-xs font-bold uppercase tracking-wider text-purple-900 mb-3">
+            A nossa realidade
+          </p>
+
           <div className="grid md:grid-cols-12 gap-8 md:gap-12 items-start">
             <div className="md:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-wider text-purple-900 mb-2">
-                A nossa realidade
-              </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#041B2D] leading-[1.18] [text-wrap:balance]">
+              <h2 className="font-display text-2xl sm:text-[28px] font-extrabold text-[#041B2D] leading-[1.2] [text-wrap:balance]">
                 Você não precisa mudar seus horários para voltar em paz.
               </h2>
             </div>
 
             <div className="md:col-span-7 space-y-4 text-sm sm:text-base text-slate-600 leading-relaxed [text-wrap:pretty]">
               <p>
-                Quem volta da faculdade ou do trabalho à noite sabe que os mapas comuns mandam você cortar por ruas vazias só para economizar dois minutos no relógio.
+                Quem volta da faculdade ou do trabalho à noite sabe que os mapas comuns mandam cortar por ruas vazias só para ganhar dois minutos.
               </p>
               <p>
-                No <strong className="text-[#041B2D]">Rota Segura</strong>, o critério é a sua proteção. Quando uma mulher avisa sobre um poste queimado, um trecho deserto ou uma portaria segura, ela protege dezenas de outras que passam ali na mesma noite.
+                No <strong className="text-[#041B2D]">Rota Segura</strong>, o critério é a sua proteção. Quando uma mulher avisa sobre um poste queimado ou uma portaria segura, ela protege dezenas de outras na mesma noite.
               </p>
             </div>
           </div>
