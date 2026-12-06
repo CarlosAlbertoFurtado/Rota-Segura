@@ -10,7 +10,7 @@ import {
   MapPin
 } from 'lucide-react';
 import { AppPreviewShowcase } from './AppPreviewShowcase';
-import { CityNetworkBackground } from './CityNetworkBackground';
+import { AmbientLightBackground } from './AmbientLightBackground';
 
 interface LandingPageProps {
   onEnterApp: () => void;
@@ -70,8 +70,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
 
   return (
     <div className="min-h-screen relative text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
-      {/* Fundo Animado de Rede Viva da Cidade (Canvas 60fps + Micro-sinais) */}
-      <CityNetworkBackground />
+      {/* Fundo Cinematográfico de Luzes de Rua Desfocadas (Bokeh + Parallax no Scroll) */}
+      <AmbientLightBackground />
       {/* =========================================================
           0. ABERTURA RÁPIDA E ACOLHEDORA
       ========================================================== */}
