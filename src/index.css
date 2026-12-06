@@ -219,6 +219,59 @@
   animation: sloganSwap 3.6s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+@keyframes orbDriftOne {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(60px, 45px, 0) scale(1.08);
+  }
+}
+
+@keyframes orbDriftTwo {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-70px, 55px, 0) scale(1.12);
+  }
+}
+
+@keyframes orbDriftThree {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(45px, -55px, 0) scale(1.06);
+  }
+}
+
+@keyframes pathFlow {
+  0% {
+    stroke-dashoffset: 600;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-orb-1 {
+  animation: orbDriftOne 18s ease-in-out infinite;
+}
+
+.animate-orb-2 {
+  animation: orbDriftTwo 22s ease-in-out infinite;
+}
+
+.animate-orb-3 {
+  animation: orbDriftThree 20s ease-in-out infinite;
+}
+
+.animate-path-flow {
+  stroke-dasharray: 18 14;
+  animation: pathFlow 26s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-logo-entrance,
   .animate-text-mask,
@@ -228,6 +281,11 @@
   .animate-float-slow,
   .animate-beacon,
   .animate-fade-up {
+  .animate-fade-up,
+  .animate-orb-1,
+  .animate-orb-2,
+  .animate-orb-3,
+  .animate-path-flow {
     animation: none !important;
   }
 

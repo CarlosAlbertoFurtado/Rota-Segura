@@ -67,7 +67,58 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFDF9] text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
+    <div className="min-h-screen relative bg-[#FAF7F5] text-[#041B2D] font-sans antialiased selection:bg-purple-200 selection:text-[#041B2D] overflow-x-hidden">
+      {/* =========================================================
+          FUNDO ANIMADO CONTÍNUO EM TODA A LANDING PAGE
+      ========================================================== */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0 pointer-events-none overflow-hidden"
+      >
+        {/* Esferas suaves de luz ambiente (Turquesa + Ameixa + Coral) */}
+        <div
+          className="animate-orb-1 absolute -top-28 -left-24 w-[460px] h-[460px] rounded-full blur-[110px]"
+          style={{ background: 'rgba(45, 212, 191, 0.20)' }}
+        />
+        <div
+          className="animate-orb-2 absolute top-[22%] -right-24 w-[520px] h-[520px] rounded-full blur-[120px]"
+          style={{ background: 'rgba(168, 85, 247, 0.14)' }}
+        />
+        <div
+          className="animate-orb-3 absolute -bottom-32 left-[18%] w-[500px] h-[500px] rounded-full blur-[120px]"
+          style={{ background: 'rgba(244, 63, 94, 0.12)' }}
+        />
+
+        {/* Linhas sutis de rotas iluminadas fluindo ao fundo */}
+        <svg
+          className="w-full h-full opacity-[0.28]"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="none"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M -60 180 C 280 120, 420 340, 760 260 C 1080 185, 1240 360, 1520 220"
+            stroke="#0D9488"
+            strokeWidth="1.5"
+            className="animate-path-flow"
+          />
+          <path
+            d="M -40 560 C 310 640, 560 410, 890 520 C 1180 615, 1300 460, 1500 540"
+            stroke="#6B21A8"
+            strokeWidth="1.25"
+            className="animate-path-flow"
+            style={{ animationDuration: '34s' }}
+          />
+          <path
+            d="M -50 780 C 340 700, 640 840, 980 740 C 1220 670, 1340 790, 1510 730"
+            stroke="#E11D48"
+            strokeWidth="1.15"
+            className="animate-path-flow"
+            style={{ animationDuration: '40s' }}
+          />
+        </svg>
+      </div>
       {/* =========================================================
           0. ABERTURA RÁPIDA E ACOLHEDORA
       ========================================================== */}
@@ -122,7 +173,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
       {/* =========================================================
           1. NAVBAR CLARA, LEVE E CONFIÁVEL
       ========================================================== */}
-      <header className="sticky top-0 z-50 bg-[#FFFDF9]/95 backdrop-blur-md border-b border-stone-200/80">
+      <header className="sticky top-0 z-50 bg-white/75 backdrop-blur-xl border-b border-stone-200/70">
         <div className="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
           <a href="#" className="flex items-center gap-2.5 focus:outline-none">
             <img
@@ -169,11 +220,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
         </div>
       </header>
 
-      <main>
+      <main className="relative z-10">
         {/* =========================================================
-            2. HERO ACOLHEDOR (CREME QUENTE + AMEIXA + TURQUESA DA LOGO)
+            2. HERO ACOLHEDOR (TRANSPARENTE SOBRE O FUNDO ANIMADO)
         ========================================================== */}
-        <section className="bg-gradient-to-b from-[#FFF5F5] via-[#FFFDF9] to-[#FFFDF9] pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-stone-200/70">
+        <section className="pt-12 pb-16 sm:pt-20 sm:pb-24 border-b border-stone-200/50">
           <div className="max-w-5xl mx-auto px-5 grid lg:grid-cols-12 gap-12 items-center">
             {/* Coluna Esquerda: Gatilho Emocional + Quebra de Objeções */}
             <div className="lg:col-span-7 space-y-6 animate-fade-up">
@@ -312,12 +363,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
         </section>
 
         {/* =========================================================
-            4. COMO TE PROTEGE NA PRÁTICA (CLEAN E OBJETIVO)
+            4. COMO TE PROTEGE NA PRÁTICA (GLASS SUAVE SOBRE O FUNDO)
         ========================================================== */}
         <section
           id="como-protege"
           ref={addRevealRef}
-          className="reveal-section bg-[#FAF7F5] border-y border-stone-200/80 py-16 sm:py-24"
+          className="reveal-section bg-white/45 backdrop-blur-sm border-y border-stone-200/60 py-16 sm:py-24"
         >
           <div className="max-w-5xl mx-auto px-5">
             <div className="max-w-xl mb-12">
@@ -330,7 +381,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
             </div>
 
             <div className="grid sm:grid-cols-2 gap-6">
-              <div className="bg-white border border-stone-200/80 rounded-3xl p-6 space-y-2.5">
+              <div className="bg-white/85 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-sm">
                 <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
@@ -342,7 +393,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </p>
               </div>
 
-              <div className="bg-white border border-stone-200/80 rounded-3xl p-6 space-y-2.5">
+              <div className="bg-white/85 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-sm">
                 <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center">
                   <Volume2 className="w-5 h-5" />
                 </div>
@@ -354,7 +405,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </p>
               </div>
 
-              <div className="bg-white border border-stone-200/80 rounded-3xl p-6 space-y-2.5">
+              <div className="bg-white/85 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-sm">
                 <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-800 flex items-center justify-center">
                   <HeartHandshake className="w-5 h-5" />
                 </div>
@@ -366,7 +417,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 </p>
               </div>
 
-              <div className="bg-white border border-stone-200/80 rounded-3xl p-6 space-y-2.5">
+              <div className="bg-white/85 backdrop-blur-md border border-stone-200/80 rounded-3xl p-6 space-y-2.5 shadow-sm">
                 <div className="w-10 h-10 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center">
                   <Share2 className="w-5 h-5" />
                 </div>
@@ -437,7 +488,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
       {/* =========================================================
           6. RODAPÉ ACOLHEDOR E RESPONSÁVEL
       ========================================================== */}
-      <footer className="border-t border-stone-200 bg-[#FFFDF9] py-8">
+      <footer className="relative z-10 border-t border-stone-200/70 bg-white/70 backdrop-blur-md py-8">
         <div className="max-w-5xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <div className="flex items-center gap-2.5">
             <img
