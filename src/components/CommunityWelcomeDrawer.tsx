@@ -33,7 +33,7 @@ export const CommunityWelcomeDrawer: React.FC<CommunityWelcomeDrawerProps> = ({
   };
 
   return (
-    <div className="absolute top-[148px] left-3 right-3 max-w-md mx-auto z-20 transition-all duration-300">
+    <div className="w-full transition-all duration-300">
       {/* Estado Recolhido: Pílula elegante e discreta de status da rede */}
       {!isExpanded ? (
         <div className="flex items-center justify-between bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-full px-3.5 py-2 shadow-lg shadow-slate-900/5 text-xs text-slate-700 animate-in fade-in duration-200">

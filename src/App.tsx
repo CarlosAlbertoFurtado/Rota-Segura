@@ -54,6 +54,10 @@ export function App() {
   const [selectedRouteId, setSelectedRouteId] = useState<string>('route-safest');
   const [isNavigating, setIsNavigating] = useState<boolean>(false);
   const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
+  const [isLocatingGps, setIsLocatingGps] = useState<boolean>(false);
+  const [gpsError, setGpsError] = useState<string | null>(null);
+  const [gpsWatchTrigger, setGpsWatchTrigger] = useState<number>(0);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
   // Rastreamento Contínuo de GPS Real
   useEffect(() => {
@@ -64,16 +68,17 @@ export function App() {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude
         });
+        setGpsError(null);
       },
       (err) => {
         console.warn('GPS watchPosition info:', err.message);
       },
-      { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
     );
     return () => {
       navigator.geolocation.clearWatch(watchId);
     };
-  }, []);
+  }, [gpsWatchTrigger]);
 
   // Estados de Comunidade (com carregamento inicial do banco)
   const [safeHavens, setSafeHavens] = useState<SafeHaven[]>(() => {
@@ -188,24 +193,51 @@ export function App() {
   };
 
   const handleUseCurrentLocation = () => {
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
+    if (typeof window === 'undefined' || !('geolocation' in navigator)) {
+      setGpsError('Seu navegador não oferece suporte à localização por GPS.');
+      return;
+    }
+
+    setIsLocatingGps(true);
+    setGpsError(null);
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const coords = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        };
+        setUserLocation(coords);
+        setOrigin({
+          id: 'current-gps',
+          name: 'Meu GPS Atual',
+          address: 'Obtido via localização do aparelho',
+          coords
+        });
+        setGpsWatchTrigger((n) => n + 1);
+        setIsLocatingGps(false);
+      },
+      (err) => {
+        setIsLocatingGps(false);
+        if (userLocation) {
           setOrigin({
             id: 'current-gps',
             name: 'Meu GPS Atual',
             address: 'Obtido via localização do aparelho',
-            coords: {
-              lat: pos.coords.latitude,
-              lng: pos.coords.longitude
-            }
+            coords: userLocation
           });
-        },
-        () => {
-          alert('Não foi possível obter sua localização exata. Mantendo o ponto padrão.');
+          return;
         }
-      );
-    }
+        if (err.code === 1) {
+          setGpsError('Permissão de localização bloqueada. Toque no cadeado ao lado do endereço do site e ative a Localização.');
+        } else if (err.code === 3) {
+          setGpsError('Tempo esgotado ao buscar o sinal de GPS. Tente novamente perto de uma janela ou área aberta.');
+        } else {
+          setGpsError('Não foi possível obter sua localização agora. Verifique se o GPS do celular está ligado.');
+        }
+      },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 }
+    );
   };
 
   const handleSubmitReview = async (review: SafetyReviewInput) => {
@@ -376,28 +408,34 @@ export function App() {
           />
         )}
 
-        {/* Barra de Busca Minimalista */}
+        {/* Barra de Busca + Gaveta da Comunidade empilhadas (sem nunca sobrepor a busca) */}
         {!isNavigating && (
-          <div className="absolute top-3 left-3 right-3 max-w-md mx-auto z-20 pointer-events-auto">
-            <RouteSearchSheet
-              origin={origin}
-              destination={destination}
-              onSelectOrigin={setOrigin}
-              onSelectDestination={setDestination}
-              onSwapLocations={handleSwapLocations}
-              quickLocations={INITIAL_LOCATIONS}
-              onUseCurrentLocation={handleUseCurrentLocation}
-            />
-          </div>
-        )}
+          <div className="absolute top-3 left-3 right-3 max-w-md mx-auto z-20 flex flex-col gap-2 pointer-events-none">
+            <div className="pointer-events-auto">
+              <RouteSearchSheet
+                origin={origin}
+                destination={destination}
+                onSelectOrigin={setOrigin}
+                onSelectDestination={setDestination}
+                onSwapLocations={handleSwapLocations}
+                quickLocations={INITIAL_LOCATIONS}
+                onUseCurrentLocation={handleUseCurrentLocation}
+                isLocatingGps={isLocatingGps}
+                gpsError={gpsError}
+                onSearchOpenChange={setIsSearchOpen}
+              />
+            </div>
 
-        {/* Gaveta de Acolhimento e Propósito da Comunidade (Retrátil) */}
-        {!isNavigating && (
-          <CommunityWelcomeDrawer
-            onStartRoute={() => {}}
-            onOpenCollab={() => setIsReviewModalOpen(true)}
-            tips={tips}
-          />
+            {!isSearchOpen && (
+              <div className="pointer-events-auto">
+                <CommunityWelcomeDrawer
+                  onStartRoute={() => {}}
+                  onOpenCollab={() => setIsReviewModalOpen(true)}
+                  tips={tips}
+                />
+              </div>
+            )}
+          </div>
         )}
 
         {/* Bottom Sheet Compacto de Decisão de Rota */}

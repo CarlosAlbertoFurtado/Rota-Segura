@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { MapPin, Navigation, ArrowUpDown, Search, Compass, X } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
+import { MapPin, Navigation, ArrowUpDown, Search, Compass, X, Loader2 } from 'lucide-react';
 import type { LocationPoint } from '../types';
 import { searchAddress } from '../services/routingService';
 
@@ -11,6 +11,9 @@ interface RouteSearchSheetProps {
   onSwapLocations: () => void;
   quickLocations: LocationPoint[];
   onUseCurrentLocation: () => void;
+  isLocatingGps?: boolean;
+  gpsError?: string | null;
+  onSearchOpenChange?: (isOpen: boolean) => void;
 }
 
 export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
@@ -20,23 +23,46 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
   onSelectDestination,
   onSwapLocations,
   quickLocations,
-  onUseCurrentLocation
+  onUseCurrentLocation,
+  isLocatingGps = false,
+  gpsError = null,
+  onSearchOpenChange
 }) => {
   const [activeSearchMode, setActiveSearchMode] = useState<'origin' | 'destination' | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<LocationPoint[]>([]);
   const [isLoadingSearch, setIsLoadingSearch] = useState(false);
+  const [hasSearched, setHasSearched] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const handleSearch = async (query: string) => {
+  useEffect(() => {
+    onSearchOpenChange?.(activeSearchMode !== null);
+  }, [activeSearchMode, onSearchOpenChange]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
+
+  const handleSearch = (query: string) => {
     setSearchQuery(query);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
     if (query.trim().length < 3) {
       setSearchResults([]);
+      setIsLoadingSearch(false);
+      setHasSearched(false);
       return;
     }
+
     setIsLoadingSearch(true);
-    const results = await searchAddress(query);
-    setSearchResults(results);
-    setIsLoadingSearch(false);
+    debounceRef.current = setTimeout(async () => {
+      const results = await searchAddress(query);
+      setSearchResults(results);
+      setIsLoadingSearch(false);
+      setHasSearched(true);
+    }, 350);
   };
 
   const handleSelectLocation = (loc: LocationPoint) => {
@@ -48,6 +74,7 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
     setActiveSearchMode(null);
     setSearchQuery('');
     setSearchResults([]);
+    setHasSearched(false);
   };
 
   return (
@@ -79,11 +106,16 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
                 e.stopPropagation();
                 onUseCurrentLocation();
               }}
-              className="text-emerald-700 hover:text-emerald-800 flex items-center gap-1 text-[11px] font-bold shrink-0 ml-1 transition bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1 rounded-full border border-emerald-300/60"
+              disabled={isLocatingGps}
+              className="text-emerald-700 hover:text-emerald-800 disabled:opacity-70 flex items-center gap-1 text-[11px] font-bold shrink-0 ml-1 transition bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1 rounded-full border border-emerald-300/60"
               title="Usar minha localização GPS"
             >
-              <Navigation className="w-3 h-3" />
-              <span>GPS</span>
+              {isLocatingGps ? (
+                <Loader2 className="w-3 h-3 animate-spin" />
+              ) : (
+                <Navigation className="w-3 h-3" />
+              )}
+              <span>{isLocatingGps ? 'Buscando...' : 'GPS'}</span>
             </button>
           </div>
 
@@ -117,6 +149,13 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
         </button>
       </div>
 
+      {/* Aviso amigável caso o GPS tenha sido bloqueado ou falhado */}
+      {gpsError && (
+        <div className="mt-2.5 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl px-3 py-2 text-[11px] font-medium leading-snug">
+          {gpsError}
+        </div>
+      )}
+
       {/* Caixa de Busca com Autocomplete */}
       {activeSearchMode && (
         <div className="mt-3 pt-3 border-t border-slate-100 animate-in fade-in duration-150">
@@ -139,6 +178,7 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
                 setActiveSearchMode(null);
                 setSearchQuery('');
                 setSearchResults([]);
+                setHasSearched(false);
               }}
               className="text-xs text-slate-400 hover:text-slate-700 p-1 rounded-full"
             >
@@ -149,6 +189,12 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
           {isLoadingSearch && (
             <p className="text-xs text-brand-600 py-2.5 text-center animate-pulse font-medium">
               Mapeando vias iluminadas e rotas seguras...
+            </p>
+          )}
+
+          {!isLoadingSearch && hasSearched && searchResults.length === 0 && (
+            <p className="text-xs text-slate-500 py-2.5 text-center">
+              Nenhum endereço encontrado. Tente incluir o bairro ou cidade.
             </p>
           )}
 
