@@ -35,11 +35,13 @@ import {
 } from './services/mockData';
 
 import { calculateSafetyRoutes } from './services/routingService';
+import { isSupabaseConfigured } from './services/supabase';
 import {
   loadCommunityAlerts,
   loadSafeHavens,
   loadGuardianTips,
   sendStreetReview,
+  thankGuardianTip,
   subscribeToRealtimeAlerts,
   subscribeToRealtimeTips
 } from './services/supabaseService';
@@ -80,18 +82,21 @@ export function App() {
     };
   }, [gpsWatchTrigger]);
 
-  // Estados de Comunidade (com carregamento inicial do banco)
+  // Estados de Comunidade (se Supabase ativo, inicia vazio e carrega 100% da nuvem)
   const [safeHavens, setSafeHavens] = useState<SafeHaven[]>(() => {
+    if (isSupabaseConfigured) return [];
     const saved = localStorage.getItem('rs_safe_havens');
     return saved ? JSON.parse(saved) : INITIAL_SAFE_HAVENS;
   });
 
   const [alerts, setAlerts] = useState<CommunityAlert[]>(() => {
+    if (isSupabaseConfigured) return [];
     const saved = localStorage.getItem('rs_alerts');
     return saved ? JSON.parse(saved) : INITIAL_ALERTS;
   });
 
   const [tips, setTips] = useState<GuardianTip[]>(() => {
+    if (isSupabaseConfigured) return [];
     const saved = localStorage.getItem('rs_tips');
     return saved ? JSON.parse(saved) : INITIAL_TIPS;
   });
@@ -147,13 +152,23 @@ export function App() {
     }
     initCloudData();
 
-    // Ouve novos alertas e novas dicas postadas por outras mulheres em tempo real
+    // Ouve novos alertas e novas dicas postadas por outras mulheres em tempo real (sem duplicar)
     const unsubAlerts = subscribeToRealtimeAlerts((newAlert) => {
-      setAlerts(prev => [newAlert, ...prev]);
+      setAlerts(prev => {
+        const exists = prev.some(
+          a => a.id === newAlert.id || (a.streetName === newAlert.streetName && a.title === newAlert.title && a.createdAt === 'Agora mesmo')
+        );
+        return exists ? prev : [newAlert, ...prev];
+      });
     });
 
     const unsubTips = subscribeToRealtimeTips((newTip) => {
-      setTips(prev => [newTip, ...prev]);
+      setTips(prev => {
+        const exists = prev.some(
+          t => t.id === newTip.id || (t.streetName === newTip.streetName && t.message === newTip.message && t.createdAt === 'Agora mesmo')
+        );
+        return exists ? prev : [newTip, ...prev];
+      });
     });
 
     return () => {
@@ -162,11 +177,11 @@ export function App() {
     };
   }, []);
 
-  // 2. Recalcular rotas sempre que origem, destino ou alertas mudarem
+  // 2. Recalcular rotas sempre que origem, destino, alertas ou dicas mudarem
   useEffect(() => {
     async function updateRoutes() {
       if (origin && destination) {
-        const calculated = await calculateSafetyRoutes(origin, destination, safeHavens, alerts);
+        const calculated = await calculateSafetyRoutes(origin, destination, safeHavens, alerts, tips);
         setRoutes(calculated);
         if (calculated.length > 0) {
           setSelectedRouteId(calculated[0].id);
@@ -174,7 +189,7 @@ export function App() {
       }
     }
     updateRoutes();
-  }, [origin, destination, safeHavens, alerts]);
+  }, [origin, destination, safeHavens, alerts, tips]);
 
   useEffect(() => {
     localStorage.setItem('rs_alerts', JSON.stringify(alerts));
@@ -288,7 +303,14 @@ export function App() {
 
   const handleThankTip = (tipId: string) => {
     setTips(prev =>
-      prev.map(t => (t.id === tipId ? { ...t, thanksCount: t.thanksCount + 1 } : t))
+      prev.map(t => {
+        if (t.id === tipId) {
+          const nextCount = t.thanksCount + 1;
+          void thankGuardianTip(tipId, nextCount);
+          return { ...t, thanksCount: nextCount };
+        }
+        return t;
+      })
     );
   };
 
@@ -441,7 +463,7 @@ export function App() {
             {!isSearchOpen && (
               <div className="pointer-events-auto">
                 <CommunityWelcomeDrawer
-                  onStartRoute={() => {}}
+                  onStartRoute={() => { }}
                   onOpenCollab={() => setIsReviewModalOpen(true)}
                   tips={tips}
                 />

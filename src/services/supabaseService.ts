@@ -17,7 +17,7 @@ export async function loadSafeHavens(): Promise<SafeHaven[]> {
       .select('*')
       .order('created_at', { ascending: false });
 
-    if (error || !data || data.length === 0) {
+    if (error || !data) {
       return INITIAL_SAFE_HAVENS;
     }
 
@@ -51,8 +51,8 @@ export async function loadCommunityAlerts(): Promise<CommunityAlert[]> {
       .eq('is_active', true)
       .order('created_at', { ascending: false });
 
-    if (error || !data || data.length === 0) {
-      return INITIAL_ALERTS;
+    if (error || !data) {
+      return [];
     }
 
     return data.map((item) => ({
@@ -84,8 +84,8 @@ export async function loadGuardianTips(): Promise<GuardianTip[]> {
       .select('*')
       .order('created_at', { ascending: false });
 
-    if (error || !data || data.length === 0) {
-      return INITIAL_TIPS;
+    if (error || !data) {
+      return [];
     }
 
     return data.map((item) => ({
@@ -290,4 +290,30 @@ export function subscribeToRealtimeTips(onNewTip: (tip: GuardianTip) => void) {
       supabase.removeChannel(channel);
     }
   };
+}
+
+// 8. Persiste agradecimento no Mural de Dicas no Supabase
+export async function thankGuardianTip(tipId: string, nextThanksCount: number): Promise<void> {
+  if (!isSupabaseConfigured || !supabase || tipId.startsWith('tip-')) return;
+  try {
+    await supabase
+      .from('guardian_tips')
+      .update({ thanks_count: nextThanksCount })
+      .eq('id', tipId);
+  } catch (err) {
+    console.warn('Falha ao atualizar agradecimento no Supabase:', err);
+  }
+}
+
+// 9. Persiste confirmação de alerta ativo (+1) no Supabase
+export async function confirmCommunityAlert(alertId: string, nextUpvotes: number): Promise<void> {
+  if (!isSupabaseConfigured || !supabase || alertId.startsWith('alert-')) return;
+  try {
+    await supabase
+      .from('community_alerts')
+      .update({ upvotes: nextUpvotes })
+      .eq('id', alertId);
+  } catch (err) {
+    console.warn('Falha ao confirmar alerta no Supabase:', err);
+  }
 }
