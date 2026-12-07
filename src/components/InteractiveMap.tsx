@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
-import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
-import { Plus, Minus, LocateFixed } from 'lucide-react';
+import { Plus, Minus, LocateFixed, PlusCircle } from 'lucide-react';
 import type { RouteOption, SafeHaven, CommunityAlert, Coordinates } from '../types';
 
 interface InteractiveMapProps {
@@ -14,6 +14,8 @@ interface InteractiveMapProps {
   destinationCoords?: Coordinates;
   userLocation?: Coordinates | null;
   isNavigating?: boolean;
+  onMapClick?: (coords: Coordinates) => void;
+  onQuickReport?: () => void;
 }
 
 const createMarkerIcon = (bgColor: string, svgContent: string, size = 26) => {
@@ -153,6 +155,16 @@ const FollowUserLocation: React.FC<{ userLocation?: Coordinates | null; isNaviga
   return null;
 };
 
+// Captura clique direto no mapa para marcar ponto exato
+const MapClickHandler: React.FC<{ onMapClick?: (coords: Coordinates) => void }> = ({ onMapClick }) => {
+  useMapEvents({
+    click(e) {
+      onMapClick?.({ lat: e.latlng.lat, lng: e.latlng.lng });
+    }
+  });
+  return null;
+};
+
 // Controles de Zoom direto no mapa
 const CustomZoomControls: React.FC<{ userLocation?: Coordinates | null }> = ({ userLocation }) => {
   const map = useMap();
@@ -195,7 +207,9 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   originCoords,
   destinationCoords,
   userLocation,
-  isNavigating
+  isNavigating,
+  onMapClick,
+  onQuickReport
 }) => {
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
   const centerLat = userLocation ? userLocation.lat : originCoords ? originCoords.lat : -23.5583;
@@ -222,7 +236,24 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
         )}
 
         <FollowUserLocation userLocation={userLocation} isNavigating={isNavigating} />
+        <MapClickHandler onMapClick={onMapClick} />
         <CustomZoomControls userLocation={userLocation} />
+
+        {/* Botão Rápido no Mapa para Reportar Trecho (estilo Waze) */}
+        {onQuickReport && !isNavigating && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onQuickReport();
+            }}
+            className="absolute left-3.5 bottom-48 sm:bottom-52 z-[400] bg-[#041B2D] hover:bg-teal-800 text-white px-3.5 py-2 rounded-full shadow-lg border border-white/20 flex items-center gap-1.5 text-xs font-bold transition active:scale-95"
+            title="Marcar informação neste local"
+          >
+            <PlusCircle className="w-3.5 h-3.5 text-teal-300" />
+            <span>Avisar na rua</span>
+          </button>
+        )}
 
         {/* Rotas Inativas */}
         {routes

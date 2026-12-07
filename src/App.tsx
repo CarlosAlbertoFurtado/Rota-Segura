@@ -103,6 +103,8 @@ export function App() {
 
   // Estados de Modais
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [draftReportCoords, setDraftReportCoords] = useState<Coordinates | undefined>(undefined);
+  const [draftReportStreet, setDraftReportStreet] = useState<string>('');
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [isGuardianModalOpen, setIsGuardianModalOpen] = useState(false);
   const [isSOSModalOpen, setIsSOSModalOpen] = useState(false);
@@ -390,6 +392,16 @@ export function App() {
           destinationCoords={destination.coords}
           userLocation={userLocation}
           isNavigating={isNavigating}
+          onMapClick={(coords) => {
+            setDraftReportCoords(coords);
+            setDraftReportStreet('Ponto selecionado no mapa');
+            setIsReviewModalOpen(true);
+          }}
+          onQuickReport={() => {
+            setDraftReportCoords(userLocation || origin.coords);
+            setDraftReportStreet(userLocation ? 'Minha localização atual (GPS)' : origin.name);
+            setIsReviewModalOpen(true);
+          }}
         />
 
         {/* Modo de Navegação Ativa (Anjo da Guarda com Voz e GPS) */}
@@ -465,8 +477,13 @@ export function App() {
       />
       <ReviewModal
         isOpen={isReviewModalOpen}
-        onClose={() => setIsReviewModalOpen(false)}
-        streetName={destination.name}
+        onClose={() => {
+          setIsReviewModalOpen(false);
+          setDraftReportCoords(undefined);
+          setDraftReportStreet('');
+        }}
+        streetName={draftReportStreet || destination.name}
+        reportCoords={draftReportCoords || userLocation || origin.coords}
         onSubmitReview={handleSubmitReview}
       />
 

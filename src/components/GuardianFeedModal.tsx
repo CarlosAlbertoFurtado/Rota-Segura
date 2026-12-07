@@ -18,8 +18,15 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
   onThankTip
 }) => {
   const [thankedIds, setThankedIds] = useState<string[]>([]);
+  const [filter, setFilter] = useState<'all' | 'urgent' | 'safe'>('all');
 
   if (!isOpen) return null;
+
+  const filteredTips = tips.filter((tip) => {
+    if (filter === 'urgent') return Boolean(tip.isUrgent);
+    if (filter === 'safe') return !tip.isUrgent;
+    return true;
+  });
 
   const handleThank = (tipId: string) => {
     if (!thankedIds.includes(tipId)) {
@@ -41,18 +48,40 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
 
         {/* Header */}
         <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-          <div className="w-10 h-10 rounded-2xl bg-violet-100 text-brand-600 flex items-center justify-center ring-4 ring-violet-50">
+          <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center ring-4 ring-teal-50/60">
             <MessageSquareHeart className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-extrabold text-base text-slate-900">Mural da Rede de Mulheres</h3>
-            <p className="text-xs text-slate-500 font-medium">Dicas reais de quem passou por aqui recentemente</p>
+            <h3 className="font-extrabold text-base text-[#041B2D]">Mural da Rede de Mulheres</h3>
+            <p className="text-xs text-slate-500 font-medium">Relatos reais e atualizados por trecho</p>
           </div>
+        </div>
+
+        {/* Filtros de Precisão */}
+        <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-2xl mt-3">
+          {[
+            { id: 'all' as const, label: `Todos (${tips.length})` },
+            { id: 'urgent' as const, label: `Alertas (${tips.filter(t => t.isUrgent).length})` },
+            { id: 'safe' as const, label: `Seguros (${tips.filter(t => !t.isUrgent).length})` }
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={`py-1.5 rounded-xl text-[11px] font-bold transition ${
+                filter === tab.id
+                  ? 'bg-white text-[#041B2D] shadow-xs'
+                  : 'text-slate-600 hover:text-[#041B2D]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
         {/* Lista de Recados com Rolagem */}
         <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-1">
-          {tips.map((tip) => {
+          {filteredTips.map((tip) => {
             const hasThanked = thankedIds.includes(tip.id);
             return (
               <div
@@ -66,12 +95,12 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                 {/* Linha da Autora */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-bold shadow-xs">
+                    <div className="w-7 h-7 rounded-full bg-[#041B2D] flex items-center justify-center text-teal-300 text-xs font-bold shadow-xs">
                       {tip.authorName.charAt(0)}
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-slate-900 leading-tight">{tip.authorName}</p>
-                      <span className="text-[10px] text-brand-600 font-bold">{tip.authorLevel}</span>
+                      <p className="text-xs font-bold text-[#041B2D] leading-tight">{tip.authorName}</p>
+                      <span className="text-[10px] text-teal-700 font-bold">{tip.authorLevel}</span>
                     </div>
                   </div>
                   <span className="text-[10px] text-slate-400 font-medium">{tip.createdAt}</span>
@@ -131,10 +160,10 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
               onClose();
               onOpenReviewModal();
             }}
-            className="w-full bg-brand-600 hover:bg-brand-500 text-white font-extrabold py-3.5 rounded-full shadow-lg shadow-brand-500/25 active:scale-[0.98] transition flex items-center justify-center gap-2 text-xs"
+            className="w-full bg-[#041B2D] hover:bg-teal-800 text-white font-extrabold py-3.5 rounded-full shadow-lg active:scale-[0.98] transition flex items-center justify-center gap-2 text-xs"
           >
-            <Plus className="w-4 h-4" />
-            <span>Deixar Minha Dica sobre este Trajeto</span>
+            <Plus className="w-4 h-4 text-teal-300" />
+            <span>Avisar sobre este Trajeto</span>
           </button>
         </div>
       </div>

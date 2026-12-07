@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { X, Send, HeartHandshake, CheckCircle2, ShieldAlert } from 'lucide-react';
-import type { SafetyReviewInput, AlertType } from '../types';
+import { useState, useEffect } from 'react';
+import { X, Send, HeartHandshake, CheckCircle2, ShieldAlert, MapPin } from 'lucide-react';
+import type { SafetyReviewInput, AlertType, Coordinates } from '../types';
 
 interface ReviewModalProps {
   isOpen: boolean;
   onClose: () => void;
   streetName: string;
+  reportCoords?: Coordinates;
   onSubmitReview: (review: SafetyReviewInput) => void;
 }
 
@@ -22,14 +23,20 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
   isOpen,
   onClose,
   streetName,
+  reportCoords,
   onSubmitReview
 }) => {
+  const [editableStreet, setEditableStreet] = useState(streetName);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [message, setMessage] = useState('');
   const [feltSafe, setFeltSafe] = useState(true);
   const [isUrgent, setIsUrgent] = useState(false);
   const [alertType, setAlertType] = useState<AlertType>('poor_lighting');
   const [isSuccess, setIsSuccess] = useState(false);
+
+  useEffect(() => {
+    setEditableStreet(streetName);
+  }, [streetName, isOpen]);
 
   if (!isOpen) return null;
 
@@ -42,8 +49,8 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSubmitReview({
-      streetName: streetName || 'Rua na sua rota',
-      coords: { lat: -23.5583, lng: -46.6601 },
+      streetName: editableStreet.trim() || 'Trecho marcado no mapa',
+      coords: reportCoords || { lat: -23.5583, lng: -46.6601 },
       tags: selectedTags,
       message: message.trim(),
       feltSafe,
@@ -87,18 +94,32 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Header com propósito de cuidado mútuo */}
             <div>
-              <div className="flex items-center gap-2">
-                <span className="p-2 bg-violet-100 text-brand-600 rounded-2xl">
+              <div className="flex items-center gap-2.5">
+                <span className="p-2 bg-teal-50 text-teal-700 rounded-2xl">
                   <HeartHandshake className="w-5 h-5" />
                 </span>
                 <div>
-                  <h3 className="font-extrabold text-base text-slate-900">Deixar Recado de Guardiã</h3>
-                  <p className="text-xs text-slate-500 font-medium">Proteja a próxima mulher que passar por aqui</p>
+                  <h3 className="font-extrabold text-base text-[#041B2D]">Avisar sobre este Trecho</h3>
+                  <p className="text-xs text-slate-500 font-medium">Sua informação entra imediatamente no mapa</p>
                 </div>
               </div>
-              <p className="text-xs font-bold text-brand-700 mt-2.5 bg-violet-50/80 p-2.5 rounded-2xl border border-violet-200 truncate">
-                {streetName || 'Trecho recente da sua caminhada'}
-              </p>
+              <div className="mt-2.5 bg-slate-50 p-2.5 rounded-2xl border border-slate-200 space-y-1">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-teal-800">
+                  <MapPin className="w-3.5 h-3.5 text-teal-600 shrink-0" />
+                  <span>
+                    {reportCoords
+                      ? `Localização capturada (${reportCoords.lat.toFixed(4)}, ${reportCoords.lng.toFixed(4)})`
+                      : 'Localização do trajeto'}
+                  </span>
+                </div>
+                <input
+                  type="text"
+                  value={editableStreet}
+                  onChange={(e) => setEditableStreet(e.target.value)}
+                  placeholder="Nome da rua, esquina ou ponto de referência..."
+                  className="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-[#041B2D] outline-none focus:border-teal-600"
+                />
+              </div>
             </div>
 
             {/* 1. Tags Rápidas Situacionais em Pílulas Arredondadas */}
@@ -116,7 +137,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                       onClick={() => toggleTag(tag)}
                       className={`text-xs py-1.5 px-3 rounded-full border transition font-semibold ${
                         isSelected
-                          ? 'bg-brand-600 border-brand-600 text-white shadow-sm'
+                          ? 'bg-[#041B2D] border-[#041B2D] text-white shadow-sm'
                           : 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200'
                       }`}
                     >
