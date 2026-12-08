@@ -47,7 +47,7 @@ export const LiveMonitorView: React.FC<LiveMonitorViewProps> = ({
               <h2 className="font-extrabold text-sm text-slate-900">Acompanhando ao Vivo</h2>
             </div>
             <p className="text-[11px] text-emerald-700 font-bold">
-              Usuária em trajeto seguro • {Math.floor(elapsedSecs / 60)}m {elapsedSecs % 60}s a caminho
+              Acompanhamento da caminhada • {Math.floor(elapsedSecs / 60)}m {elapsedSecs % 60}s a caminho
             </p>
           </div>
         </div>
@@ -88,7 +88,7 @@ export const LiveMonitorView: React.FC<LiveMonitorViewProps> = ({
                 </div>
               </div>
               <span className="bg-emerald-100 text-emerald-800 font-extrabold text-xs px-3 py-1 rounded-full border border-emerald-200">
-                {route.safetyScore}% Seguro
+                {route.alertsCount > 0 ? `${route.alertsCount} sinal(is) de atenção` : 'Sem relatos registrados próximos'}
               </span>
             </div>
 

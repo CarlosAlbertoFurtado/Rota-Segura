@@ -4,10 +4,10 @@ import type { LocationPoint } from '../types';
 import { searchAddress } from '../services/routingService';
 
 interface RouteSearchSheetProps {
-  origin: LocationPoint;
-  destination: LocationPoint;
-  onSelectOrigin: (loc: LocationPoint) => void;
-  onSelectDestination: (loc: LocationPoint) => void;
+  origin: LocationPoint | null;
+  destination: LocationPoint | null;
+  onSelectOrigin: (loc: LocationPoint | null) => void;
+  onSelectDestination: (loc: LocationPoint | null) => void;
   onSwapLocations: () => void;
   quickLocations: LocationPoint[];
   onUseCurrentLocation: () => void;
@@ -99,7 +99,7 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
               }}
             >
               <span className="text-emerald-600 font-bold shrink-0">De:</span>
-              <span className="text-slate-800 truncate font-semibold">{origin.name}</span>
+              <span className="text-slate-800 truncate font-semibold">{origin?.name || 'Escolha um ponto de partida'}</span>
             </div>
             <button
               onClick={(e) => {
@@ -131,7 +131,7 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
               <div className="flex items-center gap-2 min-w-0">
                 <span className="text-brand-600 font-bold shrink-0">Para:</span>
                 <span className="text-slate-800 truncate font-semibold">
-                  {destination ? destination.name : 'Onde você quer chegar com segurança?'}
+                  {destination?.name || 'Escolha um destino'}
                 </span>
               </div>
               <Search className="w-3.5 h-3.5 text-slate-400 shrink-0" />
@@ -188,7 +188,7 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
 
           {isLoadingSearch && (
             <p className="text-xs text-brand-600 py-2.5 text-center animate-pulse font-medium">
-              Mapeando vias iluminadas e rotas seguras...
+              Buscando caminhos pedestres e relatos da comunidade...
             </p>
           )}
 
@@ -219,7 +219,7 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
       )}
 
       {/* Atalhos Rápidos com Formato Pílula Arredondada */}
-      {!activeSearchMode && (
+      {!activeSearchMode && quickLocations.length > 0 && (
         <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
             <Compass className="w-3 h-3 text-brand-600" />
@@ -229,7 +229,7 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
             <button
               key={loc.id}
               onClick={() => onSelectDestination(loc)}
-              className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition border ${destination.id === loc.id
+              className={`px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition border ${destination?.id === loc.id
                 ? 'bg-brand-600 text-white border-brand-600 shadow-sm'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-slate-200/80'
                 }`}

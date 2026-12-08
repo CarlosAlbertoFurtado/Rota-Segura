@@ -31,7 +31,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
         <div className="space-y-1">
           <h3 className="font-extrabold text-base text-slate-900">Sobre o Rota Segura</h3>
           <p className="text-xs text-slate-500 font-medium">
-            Rede colaborativa de rotas iluminadas e seguras.
+            Relatos comunitários ajudam a comparar caminhos; não atestam segurança.
           </p>
         </div>
 
@@ -42,8 +42,8 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
               <Shield className="w-3.5 h-3.5" />
             </div>
             <div>
-              <p className="font-bold text-slate-900">Vias Iluminadas</p>
-              <p className="text-[11px] text-slate-500">Trajetos que priorizam luz pública ativa e comércios 24h.</p>
+              <p className="font-bold text-slate-900">Rotas pedestres</p>
+              <p className="text-[11px] text-slate-500">Caminhos retornados pelo serviço de roteamento a pé.</p>
             </div>
           </div>
 

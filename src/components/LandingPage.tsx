@@ -202,7 +202,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
               </h1>
 
               <p className="text-sm sm:text-base text-stone-200 leading-relaxed max-w-[500px] [text-wrap:pretty]">
-                Tirar o fone na esquina, fingir ligação ou mandar sua localização só para andar três quarteirões. O <strong className="text-white font-semibold">Rota Segura</strong> mostra o caminho iluminado e validado por outras mulheres antes de você sair.
+                Tirar o fone na esquina, fingir ligação ou mandar sua localização só para andar três quarteirões. O <strong className="text-white font-semibold">Rota Segura</strong> compara caminhos a pé e destaca relatos recentes enviados pela comunidade.
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
@@ -268,7 +268,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
               Quem volta da faculdade ou do trabalho à noite sabe que os mapas comuns mandam cortar por ruas vazias só para ganhar dois minutos.
             </p>
             <p>
-              No <strong className="text-white">Rota Segura</strong>, o critério é a sua proteção. Ao avisar sobre um poste queimado ou portaria segura, você protege dezenas de mulheres na mesma noite.
+              No <strong className="text-white">Rota Segura</strong>, relatos sobre o caminho ajudam outras pessoas a comparar opções. Cada relato descreve a experiência de quem o enviou; não é uma verificação oficial de segurança.
             </p>
           </div>
         </section>
@@ -300,7 +300,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                   Escolha o trajeto mais iluminado
                 </h3>
                 <p className="text-sm text-stone-600 leading-relaxed [text-wrap:pretty]">
-                  Compare a Rota Segura com a Direta e a Rápida e veja farmácias 24h, postos iluminados e bases policiais antes de sair.
+                  Compare os caminhos pedestres encontrados e consulte alertas e pontos de apoio que estejam cadastrados na área.
                 </p>
               </div>
 

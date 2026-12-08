@@ -26,14 +26,6 @@ import type {
   Coordinates
 } from './types';
 
-import {
-  INITIAL_LOCATIONS,
-  INITIAL_SAFE_HAVENS,
-  INITIAL_ALERTS,
-  INITIAL_GUARDIAN_STATS,
-  INITIAL_TIPS
-} from './services/mockData';
-
 import { calculateSafetyRoutes } from './services/routingService';
 import { isSupabaseConfigured } from './services/supabase';
 import {
@@ -50,8 +42,8 @@ const OFFICIAL_APP_URL = 'https://rota-red-beta.vercel.app/';
 const LANDING_PAGE_URL = 'https://landing-page-rota-segura.vercel.app/';
 
 export function App() {
-  const [origin, setOrigin] = useState<LocationPoint>(INITIAL_LOCATIONS[0]);
-  const [destination, setDestination] = useState<LocationPoint>(INITIAL_LOCATIONS[3]);
+  const [origin, setOrigin] = useState<LocationPoint | null>(null);
+  const [destination, setDestination] = useState<LocationPoint | null>(null);
   const [routes, setRoutes] = useState<RouteOption[]>([]);
   const [selectedRouteId, setSelectedRouteId] = useState<string>('route-safest');
   const [isNavigating, setIsNavigating] = useState<boolean>(false);
@@ -63,7 +55,7 @@ export function App() {
 
   // Rastreamento Contínuo de GPS Real
   useEffect(() => {
-    if (typeof window === 'undefined' || !('geolocation' in navigator)) return;
+    if (typeof window === 'undefined' || !('geolocation' in navigator) || gpsWatchTrigger === 0) return;
     const watchId = navigator.geolocation.watchPosition(
       (pos) => {
         setUserLocation({
@@ -84,27 +76,22 @@ export function App() {
 
   // Estados de Comunidade (se Supabase ativo, inicia vazio e carrega 100% da nuvem)
   const [safeHavens, setSafeHavens] = useState<SafeHaven[]>(() => {
-    if (isSupabaseConfigured) return [];
-    const saved = localStorage.getItem('rs_safe_havens');
-    return saved ? JSON.parse(saved) : INITIAL_SAFE_HAVENS;
+    return [];
   });
 
   const [alerts, setAlerts] = useState<CommunityAlert[]>(() => {
-    if (isSupabaseConfigured) return [];
-    const saved = localStorage.getItem('rs_alerts');
-    return saved ? JSON.parse(saved) : INITIAL_ALERTS;
+    return [];
   });
 
   const [tips, setTips] = useState<GuardianTip[]>(() => {
-    if (isSupabaseConfigured) return [];
-    const saved = localStorage.getItem('rs_tips');
-    return saved ? JSON.parse(saved) : INITIAL_TIPS;
+    return [];
   });
 
   const [guardianStats, setGuardianStats] = useState<GuardianStats>(() => {
-    const saved = localStorage.getItem('rs_guardian_stats');
-    return saved ? JSON.parse(saved) : INITIAL_GUARDIAN_STATS;
+    return { score: 0, level: 'Guardiã Iniciante', reviewsGiven: 0, womenHelped: 0, badges: [] };
   });
+  const [communityStatus, setCommunityStatus] = useState<string | null>(isSupabaseConfigured ? null : 'Configure o Supabase para carregar e publicar relatos compartilhados.');
+  const [routeError, setRouteError] = useState<string | null>(null);
 
   // Estados de Modais
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
@@ -140,6 +127,7 @@ export function App() {
 
   // 1. Sincronização inicial com o Supabase e escuta Realtime
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
     async function initCloudData() {
       const [cloudHavens, cloudAlerts, cloudTips] = await Promise.all([
         loadSafeHavens(),
@@ -149,8 +137,9 @@ export function App() {
       setSafeHavens(cloudHavens);
       setAlerts(cloudAlerts);
       setTips(cloudTips);
+      setCommunityStatus(null);
     }
-    initCloudData();
+    initCloudData().catch(() => setCommunityStatus('Não foi possível carregar o Supabase. Verifique a conexão, as tabelas e as políticas do banco.'));
 
     // Ouve novos alertas e novas dicas postadas por outras mulheres em tempo real (sem duplicar)
     const unsubAlerts = subscribeToRealtimeAlerts((newAlert) => {
@@ -179,34 +168,27 @@ export function App() {
 
   // 2. Recalcular rotas sempre que origem, destino, alertas ou dicas mudarem
   useEffect(() => {
+    let cancelled = false;
     async function updateRoutes() {
-      if (origin && destination) {
+      if (!origin || !destination) { setRoutes([]); setRouteError(null); return; }
+      setRouteError(null);
+      try {
         const calculated = await calculateSafetyRoutes(origin, destination, safeHavens, alerts, tips);
+        if (cancelled) return;
         setRoutes(calculated);
-        if (calculated.length > 0) {
-          setSelectedRouteId(calculated[0].id);
-        }
+        setSelectedRouteId(calculated[0]?.id || '');
+      } catch (error) {
+        if (cancelled) return;
+        setRoutes([]);
+        setRouteError(error instanceof Error ? error.message : 'Não foi possível calcular uma rota pedestre.');
       }
     }
     updateRoutes();
+    return () => { cancelled = true; };
   }, [origin, destination, safeHavens, alerts, tips]);
 
-  useEffect(() => {
-    localStorage.setItem('rs_alerts', JSON.stringify(alerts));
-  }, [alerts]);
-
-  useEffect(() => {
-    localStorage.setItem('rs_tips', JSON.stringify(tips));
-  }, [tips]);
-
-  useEffect(() => {
-    localStorage.setItem('rs_guardian_stats', JSON.stringify(guardianStats));
-  }, [guardianStats]);
-
   const handleSwapLocations = () => {
-    const temp = origin;
-    setOrigin(destination);
-    setDestination(temp);
+    if (origin && destination) { setOrigin(destination); setDestination(origin); }
   };
 
   const handleUseCurrentLocation = () => {
@@ -258,60 +240,26 @@ export function App() {
   };
 
   const handleSubmitReview = async (review: SafetyReviewInput) => {
-    // 1. Envia para o Supabase (Nuvem)
-    await sendStreetReview(review, 'Você (Guardiã)', guardianStats.level);
+    const savedTip = await sendStreetReview(review);
+    setTips(prev => prev.some(tip => tip.id === savedTip.id) ? prev : [savedTip, ...prev]);
 
-    // 2. Cria o novo recado visível no Mural da Rede
-    const newTip: GuardianTip = {
-      id: `tip-${Date.now()}`,
-      authorName: 'Você (Guardiã)',
-      authorLevel: guardianStats.level,
-      streetName: review.streetName,
-      coords: review.coords,
-      tags: review.tags.length > 0 ? review.tags : ['Dica de Segurança'],
-      message: review.message || (review.feltSafe ? 'Trecho tranquilo e seguro neste horário.' : 'Atenção redobrada neste trecho à noite.'),
-      createdAt: 'Agora mesmo',
-      thanksCount: 0,
-      isUrgent: Boolean(review.alertType)
-    };
-    setTips(prev => [newTip, ...prev]);
-
-    // 3. Atualiza gamificação da Guardiã (+20 pontos)
+    // A pontuação exibida é local à sessão; não há conta de usuária no projeto.
     setGuardianStats(prev => ({
       ...prev,
       score: prev.score + 20,
       reviewsGiven: prev.reviewsGiven + 1,
-      womenHelped: prev.womenHelped + 4
+      womenHelped: prev.womenHelped
     }));
 
-    // 4. Se registrou um alerta, adiciona no estado de alertas
-    if (review.alertType) {
-      const newAlert: CommunityAlert = {
-        id: `alert-${Date.now()}`,
-        type: review.alertType,
-        title: review.message || 'Alerta registrado por Guardiã',
-        streetName: review.streetName,
-        coords: review.coords,
-        description: review.message || 'Ponto de atenção reportado recentemente.',
-        createdAt: 'Agora mesmo',
-        upvotes: 1,
-        isActive: true
-      };
-      setAlerts(prev => [newAlert, ...prev]);
-    }
   };
 
-  const handleThankTip = (tipId: string) => {
-    setTips(prev =>
-      prev.map(t => {
-        if (t.id === tipId) {
-          const nextCount = t.thanksCount + 1;
-          void thankGuardianTip(tipId, nextCount);
-          return { ...t, thanksCount: nextCount };
-        }
-        return t;
-      })
-    );
+  const handleThankTip = async (tipId: string) => {
+    try {
+      const thanksCount = await thankGuardianTip(tipId);
+      setTips(prev => prev.map(tip => tip.id === tipId ? { ...tip, thanksCount } : tip));
+    } catch (error) {
+      setCommunityStatus(error instanceof Error ? error.message : 'Não foi possível salvar o agradecimento.');
+    }
   };
 
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
@@ -339,7 +287,7 @@ export function App() {
   };
 
   // Se o usuário abriu um Link do Anjo (?monitor=true) ou clicou no simulador
-  if (isMonitorMode && selectedRoute) {
+  if (isMonitorMode && selectedRoute && origin && destination) {
     return (
       <LiveMonitorView
         route={selectedRoute}
@@ -404,14 +352,16 @@ export function App() {
 
       {/* 2. Área do Mapa e Painéis Flutuantes */}
       <div className="flex-1 relative w-full h-full overflow-hidden">
+        {communityStatus && <div role="status" className="absolute top-3 left-3 right-3 z-40 mx-auto max-w-md rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">{communityStatus}</div>}
+        {routeError && <div role="alert" className="absolute bottom-3 left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">{routeError}</div>}
         <InteractiveMap
           routes={routes}
           selectedRouteId={selectedRouteId}
           onSelectRoute={setSelectedRouteId}
           safeHavens={safeHavens}
           alerts={alerts}
-          originCoords={origin.coords}
-          destinationCoords={destination.coords}
+          originCoords={origin?.coords}
+          destinationCoords={destination?.coords}
           userLocation={userLocation}
           isNavigating={isNavigating}
           onMapClick={(coords) => {
@@ -420,14 +370,14 @@ export function App() {
             setIsReviewModalOpen(true);
           }}
           onQuickReport={() => {
-            setDraftReportCoords(userLocation || origin.coords);
-            setDraftReportStreet(userLocation ? 'Minha localização atual (GPS)' : origin.name);
+            setDraftReportCoords(userLocation || origin?.coords);
+            setDraftReportStreet(userLocation ? 'Minha localização atual (GPS)' : origin?.name || 'Ponto selecionado no mapa');
             setIsReviewModalOpen(true);
           }}
         />
 
         {/* Modo de Navegação Ativa (Anjo da Guarda com Voz e GPS) */}
-        {isNavigating && selectedRoute && (
+        {isNavigating && selectedRoute && destination && (
           <ActiveNavigationOverlay
             route={selectedRoute}
             destination={destination}
@@ -452,7 +402,7 @@ export function App() {
                 onSelectOrigin={setOrigin}
                 onSelectDestination={setDestination}
                 onSwapLocations={handleSwapLocations}
-                quickLocations={INITIAL_LOCATIONS}
+                quickLocations={[]}
                 onUseCurrentLocation={handleUseCurrentLocation}
                 isLocatingGps={isLocatingGps}
                 gpsError={gpsError}
@@ -504,19 +454,19 @@ export function App() {
           setDraftReportCoords(undefined);
           setDraftReportStreet('');
         }}
-        streetName={draftReportStreet || destination.name}
-        reportCoords={draftReportCoords || userLocation || origin.coords}
+        streetName={draftReportStreet || destination?.name || ''}
+        reportCoords={draftReportCoords || userLocation || origin?.coords}
         onSubmitReview={handleSubmitReview}
       />
 
-      <ShareTripModal
+      {selectedRoute && origin && destination && <ShareTripModal
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
         selectedRoute={selectedRoute}
         origin={origin}
         destination={destination}
         onPreviewMonitor={() => setIsMonitorMode(true)}
-      />
+      />}
 
       <GuardianModal
         isOpen={isGuardianModalOpen}

@@ -71,44 +71,59 @@ CREATE INDEX IF NOT EXISTS idx_safe_havens_coords ON public.safe_havens (latitud
 CREATE INDEX IF NOT EXISTS idx_alerts_coords ON public.community_alerts (latitude, longitude);
 CREATE INDEX IF NOT EXISTS idx_guardian_tips_coords ON public.guardian_tips (latitude, longitude);
 
--- 7. Segurança de Linhas (Row Level Security - RLS)
--- Permite leitura e escrita pública sem atrito para o MVP funcionar de imediato
+-- 7. Acesso do mural: leitura pública; gravação pública com limites no banco.
 ALTER TABLE public.safe_havens ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.community_alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.guardian_tips ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.guardian_profiles ENABLE ROW LEVEL SECURITY;
 
-CREATE POLICY "Leitura pública de pontos de apoio" ON public.safe_havens FOR SELECT USING (true);
-CREATE POLICY "Leitura pública de alertas ativos" ON public.community_alerts FOR SELECT USING (is_active = true);
-CREATE POLICY "Leitura pública do mural de guardiãs" ON public.guardian_tips FOR SELECT USING (true);
-CREATE POLICY "Inserção pública de alertas" ON public.community_alerts FOR INSERT WITH CHECK (true);
-CREATE POLICY "Inserção pública de dicas do mural" ON public.guardian_tips FOR INSERT WITH CHECK (true);
-CREATE POLICY "Atualização de agradecimentos do mural" ON public.guardian_tips FOR UPDATE USING (true);
+DROP POLICY IF EXISTS "Leitura pública de pontos de apoio" ON public.safe_havens;
+DROP POLICY IF EXISTS "Leitura pública de alertas ativos" ON public.community_alerts;
+DROP POLICY IF EXISTS "Leitura pública do mural de guardiãs" ON public.guardian_tips;
+DROP POLICY IF EXISTS "Inserção pública de alertas" ON public.community_alerts;
+DROP POLICY IF EXISTS "Inserção pública de dicas do mural" ON public.guardian_tips;
+DROP POLICY IF EXISTS "Atualização de agradecimentos do mural" ON public.guardian_tips;
+DROP POLICY IF EXISTS "Inserção limitada de alertas" ON public.community_alerts;
+DROP POLICY IF EXISTS "Inserção limitada de relatos" ON public.guardian_tips;
+
+-- Remove apenas as linhas de demonstração cadastradas pela versão antiga do script.
+DELETE FROM public.safe_havens WHERE name IN ('Droga Raia 24h - Brigadeiro', 'Posto Ipiranga 24h & Loja AmPm', '1º Batalhão Polícia Militar Paulista', 'Café & Livraria 24h Suporte Lilás');
+DELETE FROM public.community_alerts WHERE title IN ('3 postes de luz apagados após a esquina', 'Rua sem movimento após as 22h');
+DELETE FROM public.guardian_tips WHERE message IN (
+  'Passei às 23h voltando do metrô. Calçada super clara, vários porteiros na rua e a padaria ainda estava aberta. Me senti 100% segura.',
+  'Dica de ouro: andem pelo lado esquerdo da rua! Tem mais luz dos prédios e o café 24h tem mesas na calçada. Não vão pelo lado do terreno baldio.',
+  'Passei apressada agora pouco. O trecho perto das árvores grandes tá bem escuro e não passa quase ninguém. Se puderem, deem a volta pela Alameda Santos.'
+);
+
+CREATE POLICY "Leitura pública de pontos de apoio" ON public.safe_havens FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Leitura pública de alertas ativos" ON public.community_alerts FOR SELECT TO anon, authenticated USING (is_active = true);
+CREATE POLICY "Leitura pública do mural de guardiãs" ON public.guardian_tips FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Inserção limitada de alertas" ON public.community_alerts FOR INSERT TO anon, authenticated WITH CHECK (
+  length(trim(title)) BETWEEN 1 AND 255 AND length(trim(street_name)) BETWEEN 1 AND 255
+  AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180
+);
+CREATE POLICY "Inserção limitada de relatos" ON public.guardian_tips FOR INSERT TO anon, authenticated WITH CHECK (
+  length(trim(street_name)) BETWEEN 1 AND 255 AND length(trim(message)) BETWEEN 1 AND 2000
+  AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180
+);
+GRANT SELECT ON public.safe_havens, public.community_alerts, public.guardian_tips TO anon, authenticated;
+GRANT INSERT ON public.community_alerts, public.guardian_tips TO anon, authenticated;
+
+-- Impede clientes públicos de sobrescrever contagens; RPCs fazem incrementos atômicos.
+REVOKE UPDATE ON public.guardian_tips, public.community_alerts FROM anon, authenticated;
+CREATE OR REPLACE FUNCTION public.thank_guardian_tip(tip_id uuid)
+RETURNS integer LANGUAGE sql SECURITY DEFINER SET search_path = public AS $$
+  UPDATE public.guardian_tips SET thanks_count = thanks_count + 1 WHERE id = tip_id RETURNING thanks_count;
+$$;
+REVOKE ALL ON FUNCTION public.thank_guardian_tip(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.thank_guardian_tip(uuid) TO anon, authenticated;
 
 -- 8. Habilitar Realtime (WebSocket ao vivo para todas as usuárias receberem na hora)
-ALTER PUBLICATION supabase_realtime ADD TABLE public.community_alerts;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.guardian_tips;
-
--- 9. DADOS INICIAIS (SEED DATA) - Pontos Reais de Apoio em SP para teste imediato
-INSERT INTO public.safe_havens (name, type, latitude, longitude, address, open_hours, is_verified, phone, description)
-VALUES
-('Droga Raia 24h - Brigadeiro', 'pharmacy_24h', -23.5685, -46.6492, 'Av. Brigadeiro Luís Antônio, 2100', '24 Horas', true, '(11) 3288-1234', 'Farmácia ampla, iluminada, com segurança na porta.'),
-('Posto Ipiranga 24h & Loja AmPm', 'gas_station', -23.5658, -46.6534, 'Al. Santos, 1200', '24 Horas', true, '(11) 3141-5555', 'Loja de conveniência movimentada e frentistas amigáveis.'),
-('1º Batalhão Polícia Militar Paulista', 'police', -23.5629, -46.6558, 'Rua Augusta, 1500', '24 Horas', true, '190', 'Ponto fixo policial de apoio e emergência imediata.'),
-('Café & Livraria 24h Suporte Lilás', 'verified_partner', -23.5642, -46.6521, 'Rua Bela Cintra, 900', '24 Horas', true, '(11) 3255-9988', 'Espaço seguro parceiro com equipe feminina treinada.')
-ON CONFLICT DO NOTHING;
-
--- 10. DADOS INICIAIS - Alertas da Comunidade
-INSERT INTO public.community_alerts (type, title, street_name, latitude, longitude, description, upvotes, is_active)
-VALUES
-('poor_lighting', '3 postes de luz apagados após a esquina', 'Rua Haddock Lobo', -23.5601, -46.6622, 'Trecho muito escuro entre o número 400 e 600.', 14, true),
-('deserted', 'Rua sem movimento após as 22h', 'Alameda Jaú', -23.5645, -46.6578, 'Pouco transeunte e obras na calçada direita.', 8, true)
-ON CONFLICT DO NOTHING;
-
--- 11. DADOS INICIAIS - Mural de Guardiãs (Recados com empatia real)
-INSERT INTO public.guardian_tips (author_name, author_level, street_name, latitude, longitude, tags, message, felt_safe, thanks_count)
-VALUES
-('Fernanda M.', 'Guardiã Nível 3', 'Alameda Santos', -23.5658, -46.6534, ARRAY['Iluminação LED Forte', 'Comércio Aberto 24h', 'Portaria com Vigia Atento'], 'Passei às 23h voltando do metrô. Calçada super clara, vários porteiros na rua e a padaria ainda estava aberta. Me senti 100% segura.', true, 28),
-('Juliana Costa', 'Guardiã Nível 2', 'Rua Bela Cintra', -23.5642, -46.6521, ARRAY['Calçada Esquerda Melhor', 'Ponto de Apoio Aberto'], 'Dica de ouro: andem pelo lado esquerdo da rua! Tem mais luz dos prédios e o café 24h tem mesas na calçada. Não vão pelo lado do terreno baldio.', true, 42),
-('Bia Souza', 'Guardiã Iniciante', 'Alameda Jaú', -23.5645, -46.6578, ARRAY['Rua Deserta após 22h', 'Ponto no Breu'], 'Passei apressada agora pouco. O trecho perto das árvores grandes tá bem escuro e não passa quase ninguém. Se puderem, deem a volta pela Alameda Santos.', false, 19)
-ON CONFLICT DO NOTHING;
+DO $$ BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'community_alerts') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.community_alerts;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_publication_tables WHERE pubname = 'supabase_realtime' AND schemaname = 'public' AND tablename = 'guardian_tips') THEN
+    ALTER PUBLICATION supabase_realtime ADD TABLE public.guardian_tips;
+  END IF;
+END $$;

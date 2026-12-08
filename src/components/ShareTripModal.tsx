@@ -33,7 +33,7 @@ Estou voltando pelo caminho monitorado pela rede colaborativa de mulheres.
 Saindo de: ${origin.name}
 Chegando em: ${destination.name}
 Previsão de caminhada: ${selectedRoute.durationMinutes} minutos
-Índice de Segurança: ${selectedRoute.safetyScore}% (${selectedRoute.title})
+Relatos próximos: ${selectedRoute.alertsCount} sinal(is) de atenção (${selectedRoute.title})
 
 Estou atenta e sigo a rota com pontos de apoio mapeados. Se eu demorar mais que o previsto, me ligue!
 Acompanhe meus passos ao vivo pelo Link do Anjo: ${currentUrl}`;
@@ -76,7 +76,7 @@ Acompanhe meus passos ao vivo pelo Link do Anjo: ${currentUrl}`;
               <span className="text-brand-600 font-extrabold">{selectedRoute.title}</span>
             </span>
             <span className="text-emerald-800 font-extrabold bg-emerald-100 px-2.5 py-0.5 rounded-full text-[10px] border border-emerald-200">
-              {selectedRoute.safetyScore}% Seguro
+              {selectedRoute.alertsCount > 0 ? `${selectedRoute.alertsCount} sinal(is) de atenção` : 'Sem relatos registrados próximos'}
             </span>
           </div>
 

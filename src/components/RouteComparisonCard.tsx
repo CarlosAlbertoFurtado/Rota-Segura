@@ -31,7 +31,7 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
       <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100/90 rounded-2xl">
         {routes.map((route) => {
           const isSelected = route.id === selectedRouteId;
-          const label = route.tier === 'safest' ? 'Segura' : route.tier === 'balanced' ? 'Direta' : 'Rápida';
+          const label = route.tier === 'safest' ? 'Menos alertas' : route.tier === 'balanced' ? 'Alternativa' : 'Mais rápida';
 
           return (
             <button
@@ -66,7 +66,7 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
               </div>
             </div>
             <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2 py-0.5 rounded-full shrink-0">
-              {selectedRoute.safetyScore}% Seguro
+              {selectedRoute.alertsCount > 0 ? `${selectedRoute.alertsCount} sinal(is) de atenção` : 'Sem relatos registrados próximos'}
             </span>
           </div>
 
@@ -75,9 +75,7 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
             <div className="flex items-center gap-1.5 text-slate-600 font-medium truncate">
               <Users className="w-3.5 h-3.5 text-teal-700 shrink-0" />
               <span className="truncate">
-                {tipsCount > 0
-                  ? `${tipsCount} relatos e ${selectedRoute.safeHavensCount} apoios 24h na área`
-                  : `${selectedRoute.safeHavensCount} pontos de apoio 24h na área`}
+                {selectedRoute.alertsCount} sinal(is) de atenção na rota • {selectedRoute.safeHavensCount} ponto(s) de apoio cadastrados
               </span>
             </div>
             <button

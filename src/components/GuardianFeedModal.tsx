@@ -7,7 +7,7 @@ interface GuardianFeedModalProps {
   onClose: () => void;
   tips: GuardianTip[];
   onOpenReviewModal: () => void;
-  onThankTip: (tipId: string) => void;
+  onThankTip: (tipId: string) => Promise<void>;
 }
 
 export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
@@ -24,14 +24,18 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
 
   const filteredTips = tips.filter((tip) => {
     if (filter === 'urgent') return Boolean(tip.isUrgent);
-    if (filter === 'safe') return !tip.isUrgent;
+    if (filter === 'safe') return tip.feltSafe === true;
     return true;
   });
 
-  const handleThank = (tipId: string) => {
+  const handleThank = async (tipId: string) => {
     if (!thankedIds.includes(tipId)) {
-      setThankedIds(prev => [...prev, tipId]);
-      onThankTip(tipId);
+      try {
+        await onThankTip(tipId);
+        setThankedIds(prev => [...prev, tipId]);
+      } catch {
+        // A operação permanece disponível para uma nova tentativa.
+      }
     }
   };
 
@@ -53,7 +57,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
           </div>
           <div>
             <h3 className="font-extrabold text-base text-[#041B2D]">Mural da Rede de Mulheres</h3>
-            <p className="text-xs text-slate-500 font-medium">Relatos reais e atualizados por trecho</p>
+            <p className="text-xs text-slate-500 font-medium">Relatos enviados pela comunidade, ordenados por trecho</p>
           </div>
         </div>
 
@@ -62,7 +66,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
           {[
             { id: 'all' as const, label: `Todos (${tips.length})` },
             { id: 'urgent' as const, label: `Alertas (${tips.filter(t => t.isUrgent).length})` },
-            { id: 'safe' as const, label: `Seguros (${tips.filter(t => !t.isUrgent).length})` }
+            { id: 'safe' as const, label: `Experiência positiva (${tips.filter(t => t.feltSafe === true).length})` }
           ].map((tab) => (
             <button
               key={tab.id}
@@ -81,13 +85,14 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
 
         {/* Lista de Recados com Rolagem */}
         <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-1">
+          {filteredTips.length === 0 && <p className="py-8 text-center text-xs text-slate-500">Ainda não há relatos publicados nesta categoria.</p>}
           {filteredTips.map((tip) => {
             const hasThanked = thankedIds.includes(tip.id);
             return (
               <div
                 key={tip.id}
                 className={`p-3.5 rounded-2xl border transition ${
-                  tip.isUrgent
+                  tip.isUrgent || tip.feltSafe === false
                     ? 'bg-rose-50/80 border-rose-200'
                     : 'bg-slate-50/90 border-slate-200/80'
                 }`}
@@ -103,7 +108,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                       <span className="text-[10px] text-teal-700 font-bold">{tip.authorLevel}</span>
                     </div>
                   </div>
-                  <span className="text-[10px] text-slate-400 font-medium">{tip.createdAt}</span>
+                  <span className="text-[10px] text-slate-400 font-medium">{Number.isNaN(Date.parse(tip.createdAt)) ? tip.createdAt : new Date(tip.createdAt).toLocaleString('pt-BR')}</span>
                 </div>
 
                 {/* Localização do Trecho */}
@@ -132,7 +137,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                 <div className="flex items-center justify-between pt-2.5 mt-1 border-t border-slate-200/60">
                   <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1">
                     <Users className="w-3 h-3 text-slate-400" />
-                    Dica verificada pela rede
+                    Relato de usuária • não verificado
                   </span>
 
                   <button
@@ -145,7 +150,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                   >
                     <Heart className={`w-3.5 h-3.5 ${hasThanked ? 'fill-current text-rose-600' : 'text-slate-400'}`} />
                     <span>{hasThanked ? 'Agradeceu!' : 'Agradecer'}</span>
-                    <span className="opacity-75">({tip.thanksCount + (hasThanked ? 1 : 0)})</span>
+                    <span className="opacity-75">({tip.thanksCount})</span>
                   </button>
                 </div>
               </div>

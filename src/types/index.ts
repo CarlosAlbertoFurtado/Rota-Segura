@@ -70,6 +70,7 @@ export interface GuardianTip {
   createdAt: string;
   thanksCount: number;
   isUrgent?: boolean;
+  feltSafe?: boolean;
 }
 
 export interface SafetyReviewInput {

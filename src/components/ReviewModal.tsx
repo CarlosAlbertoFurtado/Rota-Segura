@@ -7,7 +7,7 @@ interface ReviewModalProps {
   onClose: () => void;
   streetName: string;
   reportCoords?: Coordinates;
-  onSubmitReview: (review: SafetyReviewInput) => void;
+  onSubmitReview: (review: SafetyReviewInput) => Promise<void>;
 }
 
 const AVAILABLE_TAGS = [
@@ -33,6 +33,8 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
   const [isUrgent, setIsUrgent] = useState(false);
   const [alertType, setAlertType] = useState<AlertType>('poor_lighting');
   const [isSuccess, setIsSuccess] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     setEditableStreet(streetName);
@@ -46,24 +48,20 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmitReview({
-      streetName: editableStreet.trim() || 'Trecho marcado no mapa',
-      coords: reportCoords || { lat: -23.5583, lng: -46.6601 },
-      tags: selectedTags,
-      message: message.trim(),
-      feltSafe,
-      alertType: isUrgent ? alertType : undefined
-    });
-
-    setIsSuccess(true);
-    setTimeout(() => {
-      setIsSuccess(false);
-      setSelectedTags([]);
-      setMessage('');
-      onClose();
-    }, 2200);
+    if (!reportCoords) { setSubmitError('Selecione o ponto no mapa ou permita o GPS antes de enviar.'); return; }
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      await onSubmitReview({ streetName: editableStreet.trim(), coords: reportCoords, tags: selectedTags, message: message.trim(), feltSafe, alertType: isUrgent ? alertType : undefined });
+      setIsSuccess(true);
+      setTimeout(() => { setIsSuccess(false); setSelectedTags([]); setMessage(''); onClose(); }, 2200);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Não foi possível publicar o relato.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -83,15 +81,16 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
             </div>
             <h3 className="text-xl font-extrabold text-slate-900">Seu recado foi publicado!</h3>
             <p className="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed font-medium">
-              Mulheres que pesquisarem esse caminho hoje vão ler sua dica e saber exatamente por qual calçada passar.
+              O relato foi gravado no mural comunitário. Ele descreve uma experiência e não garante a segurança do trecho.
             </p>
             <div className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 px-3.5 py-1.5 rounded-full text-xs font-bold border border-emerald-200">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Dica salva na rede de proteção</span>
+              <span>Relato publicado no mural</span>
             </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
+            {submitError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">{submitError}</div>}
             {/* Header com propósito de cuidado mútuo */}
             <div>
               <div className="flex items-center gap-2.5">
@@ -100,7 +99,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                 </span>
                 <div>
                   <h3 className="font-extrabold text-base text-[#041B2D]">Avisar sobre este Trecho</h3>
-                  <p className="text-xs text-slate-500 font-medium">Sua informação entra imediatamente no mapa</p>
+                  <p className="text-xs text-slate-500 font-medium">Seu relato será gravado no mural compartilhado</p>
                 </div>
               </div>
               <div className="mt-2.5 bg-slate-50 p-2.5 rounded-2xl border border-slate-200 space-y-1">
@@ -228,7 +227,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
               className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-full shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2 text-xs"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>Publicar Dica</span>
+              <span>{isSubmitting ? 'Salvando no Supabase…' : 'Publicar Relato'}</span>
             </button>
           </form>
         )}

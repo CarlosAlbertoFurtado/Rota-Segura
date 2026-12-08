@@ -42,7 +42,7 @@ export const CommunityWelcomeDrawer: React.FC<CommunityWelcomeDrawerProps> = ({
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-teal-600"></span>
             </span>
-            <span className="font-bold text-[#041B2D]">Rede Ativa</span>
+            <span className="font-bold text-[#041B2D]">Mural da comunidade</span>
             <span className="text-slate-400">&bull;</span>
             <span className="text-slate-600 font-medium">{tips.length} relatos no mapa</span>
           </div>
@@ -78,10 +78,10 @@ export const CommunityWelcomeDrawer: React.FC<CommunityWelcomeDrawerProps> = ({
                 <span>Rede Colaborativa de Mulheres</span>
               </div>
               <h2 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">
-                Caminhe com amparo e segurança
+                Compare caminhos com informações da comunidade
               </h2>
               <p className="text-xs text-slate-600 leading-relaxed">
-                O mapa inteligente que prioriza vias iluminadas, movimento e pontos de apoio 24h para quem volta a pé.
+                Relatos recentes ajudam a comparar caminhos. A falta de relatos não confirma que um trecho seja seguro.
               </p>
             </div>
 
@@ -100,24 +100,24 @@ export const CommunityWelcomeDrawer: React.FC<CommunityWelcomeDrawerProps> = ({
               <div className="w-7 h-7 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-1.5">
                 <Lightbulb className="w-4 h-4" />
               </div>
-              <span className="text-[11px] font-bold text-slate-900 leading-tight">Rotas Iluminadas</span>
-              <span className="text-[10px] text-slate-500 mt-0.5">Sem vielas escuras</span>
+              <span className="text-[11px] font-bold text-slate-900 leading-tight">Relatos recentes</span>
+              <span className="text-[10px] text-slate-500 mt-0.5">Quando disponíveis</span>
             </div>
 
             <div className="bg-slate-50 border border-slate-100 rounded-2xl p-2.5 flex flex-col items-center">
               <div className="w-7 h-7 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center mb-1.5">
                 <Store className="w-4 h-4" />
               </div>
-              <span className="text-[11px] font-bold text-slate-900 leading-tight">Pontos 24h</span>
-              <span className="text-[10px] text-slate-500 mt-0.5">Farmácias e bases</span>
+              <span className="text-[11px] font-bold text-slate-900 leading-tight">Pontos cadastrados</span>
+              <span className="text-[10px] text-slate-500 mt-0.5">Confirme o horário no local</span>
             </div>
 
             <div className="bg-slate-50 border border-slate-100 rounded-2xl p-2.5 flex flex-col items-center">
               <div className="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-1.5">
                 <HeartHandshake className="w-4 h-4" />
               </div>
-              <span className="text-[11px] font-bold text-slate-900 leading-tight">Cuidado Mútuo</span>
-              <span className="text-[10px] text-slate-500 mt-0.5">Alertas em tempo real</span>
+              <span className="text-[11px] font-bold text-slate-900 leading-tight">Alertas comunitários</span>
+              <span className="text-[10px] text-slate-500 mt-0.5">Enviados pelas usuárias</span>
             </div>
           </div>
 
@@ -128,9 +128,10 @@ export const CommunityWelcomeDrawer: React.FC<CommunityWelcomeDrawerProps> = ({
                 <Users className="w-3.5 h-3.5 text-brand-600" />
                 <span>Atividade recente na rede</span>
               </div>
-              <span className="text-[10px] text-slate-400 font-normal">Há poucos minutos</span>
+              <span className="text-[10px] text-slate-400 font-normal">{tips.length} relato(s)</span>
             </div>
 
+            {tips.length === 0 && <p className="rounded-xl bg-white p-2 text-[11px] text-slate-500">Ainda não há relatos da comunidade.</p>}
             {tips.slice(0, 2).map((tip) => (
               <div key={tip.id} className="text-xs bg-white border border-slate-100 rounded-xl p-2 flex items-start gap-2 shadow-xs">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
