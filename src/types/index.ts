@@ -20,6 +20,9 @@ export interface SafeHaven {
   address: string;
   openHours: string;
   isVerified: boolean;
+  verifiedAt?: string;
+  sourceName?: string;
+  sourceUrl?: string;
   phone?: string;
   description?: string;
 }
@@ -40,6 +43,13 @@ export interface CommunityAlert {
 
 export type RouteTier = 'safest' | 'balanced' | 'fastest';
 
+export interface RouteInstruction {
+  instruction: string;
+  coordinate: Coordinates;
+  routeIndex: number;
+  distanceMeters: number;
+}
+
 export interface RouteOption {
   id: string;
   tier: RouteTier;
@@ -53,6 +63,7 @@ export interface RouteOption {
   safeHavensCount: number;
   alertsCount: number;
   coordinates: [number, number][];
+  instructions?: RouteInstruction[];
   summaryHighlights: string[];
   warnings: string[];
   color: string;
@@ -80,12 +91,4 @@ export interface SafetyReviewInput {
   message: string;
   feltSafe: boolean;
   alertType?: AlertType;
-}
-
-export interface GuardianStats {
-  score: number;
-  level: string;
-  reviewsGiven: number;
-  womenHelped: number;
-  badges: string[];
 }

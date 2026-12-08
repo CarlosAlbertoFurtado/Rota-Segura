@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { X, Share2, Copy, Check, MessageSquare, Eye } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, Share2, Copy, Check, MessageSquare, Link2, StopCircle } from 'lucide-react';
 import type { RouteOption, LocationPoint } from '../types';
 
 interface ShareTripModalProps {
@@ -8,7 +8,9 @@ interface ShareTripModalProps {
   selectedRoute: RouteOption;
   origin: LocationPoint;
   destination: LocationPoint;
-  onPreviewMonitor?: () => void;
+  activeShareLink?: string | null;
+  onStartSharing: () => Promise<string>;
+  onStopSharing: () => Promise<void>;
 }
 
 export const ShareTripModal: React.FC<ShareTripModalProps> = ({
@@ -17,43 +19,71 @@ export const ShareTripModal: React.FC<ShareTripModalProps> = ({
   selectedRoute,
   origin,
   destination,
-  onPreviewMonitor
+  activeShareLink,
+  onStartSharing,
+  onStopSharing
 }) => {
   const [copied, setCopied] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [shareLink, setShareLink] = useState<string | null>(activeShareLink || null);
+  const [isStarting, setIsStarting] = useState(false);
+  const [isStopping, setIsStopping] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => { setShareLink(activeShareLink || null); }, [activeShareLink, isOpen]);
 
   if (!isOpen) return null;
 
-  const currentUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}${window.location.pathname}?monitor=true`
-    : 'https://rotasegura.app/?monitor=true';
+  const currentUrl = shareLink || activeShareLink || '';
 
   const shareText = `ROTA SEGURA - Acompanhe meu trajeto
-Estou voltando pelo caminho monitorado pela rede colaborativa de mulheres.
+Estou compartilhando temporariamente minha posição pelo Rota Segura.
 
 Saindo de: ${origin.name}
 Chegando em: ${destination.name}
 Previsão de caminhada: ${selectedRoute.durationMinutes} minutos
 Relatos próximos: ${selectedRoute.alertsCount} sinal(is) de atenção (${selectedRoute.title})
 
-Estou atenta e sigo a rota com pontos de apoio mapeados. Se eu demorar mais que o previsto, me ligue!
-Acompanhe meus passos ao vivo pelo Link do Anjo: ${currentUrl}`;
+Este link mostra a rota planejada e atualiza minha posição enquanto o compartilhamento estiver ativo. Ele expira em até 12 horas. Se eu encerrar, as atualizações param.
+Acompanhe aqui: ${currentUrl}`;
 
   const handleShareWhatsApp = () => {
+    if (!currentUrl) return;
     const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`;
     window.open(url, '_blank');
   };
 
-  const handleCopy = () => {
-    navigator.clipboard.writeText(shareText);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(currentUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError('Não consegui copiar automaticamente. Selecione e copie o texto do link.');
+    }
+  };
+
+  const handleStart = async () => {
+    setIsStarting(true);
+    setError(null);
+    try { setShareLink(await onStartSharing()); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Não foi possível iniciar o compartilhamento.'); }
+    finally { setIsStarting(false); }
+  };
+
+  const handleStop = async () => {
+    setIsStopping(true);
+    try { await onStopSharing(); setShareLink(null); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Não foi possível encerrar o link.'); }
+    finally { setIsStopping(false); }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" aria-labelledby="share-trip-title" className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200">
       <div className="bg-white border border-slate-200 w-full max-w-md rounded-[28px] p-5 shadow-2xl relative space-y-4 text-slate-800">
         <button
           onClick={onClose}
+          aria-label="Fechar compartilhamento"
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-full bg-slate-100 hover:bg-slate-200 transition"
         >
           <X className="w-4 h-4" />
@@ -64,8 +94,8 @@ Acompanhe meus passos ao vivo pelo Link do Anjo: ${currentUrl}`;
             <Share2 className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-extrabold text-base text-slate-900">Link do Anjo da Guarda</h3>
-            <p className="text-xs text-slate-500">Avise amigos e familiares em 1 toque</p>
+            <h3 id="share-trip-title" className="font-extrabold text-base text-slate-900">Compartilhar minha caminhada</h3>
+            <p className="text-xs text-slate-500">O link mostra a posição enquanto estiver ativo</p>
           </div>
         </div>
 
@@ -86,37 +116,28 @@ Acompanhe meus passos ao vivo pelo Link do Anjo: ${currentUrl}`;
           </p>
         </div>
 
-        <button
-          onClick={handleShareWhatsApp}
-          className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 rounded-full shadow-lg shadow-emerald-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2 text-sm"
-        >
-          <MessageSquare className="w-4 h-4 fill-current" />
-          <span>Enviar Rota no WhatsApp</span>
-        </button>
-
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            onClick={handleCopy}
-            className="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-full border border-slate-200 transition flex items-center justify-center gap-2 text-xs"
-          >
-            {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-            <span>{copied ? 'Copiado!' : 'Copiar Texto'}</span>
-          </button>
-
-          {onPreviewMonitor && (
-            <button
-              onClick={() => {
-                onClose();
-                onPreviewMonitor();
-              }}
-              className="w-full bg-violet-50 hover:bg-violet-100 text-violet-700 font-bold py-2.5 rounded-full border border-violet-200 transition flex items-center justify-center gap-1.5 text-xs shadow-xs"
-              title="Veja a tela exatamente como seu amigo/familiar verá"
-            >
-              <Eye className="w-4 h-4 text-brand-600" />
-              <span>Ver Tela do Anjo</span>
+        {!currentUrl ? (
+          <>
+            <label className="flex gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
+              <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} className="mt-0.5 accent-teal-700" />
+              <span>Entendo que qualquer pessoa com o link poderá ver meu nome de origem/destino, a rota planejada e a posição GPS durante a caminhada. O link funciona como uma chave, expira em até 12 horas e posso encerrar as atualizações a qualquer momento.</span>
+            </label>
+            <button onClick={() => void handleStart()} disabled={!consent || isStarting} className="w-full inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-emerald-700 text-sm font-extrabold text-white disabled:opacity-40">
+              <Link2 className="h-4 w-4"/>{isStarting ? 'Criando link…' : 'Ativar e criar link temporário'}
             </button>
-          )}
-        </div>
+          </>
+        ) : (
+          <>
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-950"><strong>Compartilhamento ativo.</strong> Fechar esta janela não encerra o link; ele termina ao concluir a caminhada ou ao tocar em Encerrar.</div>
+            <label className="block break-all rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">{currentUrl}</label>
+            <button onClick={handleShareWhatsApp} className="w-full inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-emerald-700 text-sm font-extrabold text-white"><MessageSquare className="h-4 w-4"/>Enviar link pelo WhatsApp</button>
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => void handleCopy()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-slate-200 bg-slate-100 text-xs font-bold text-slate-700">{copied ? <Check className="h-4 w-4"/> : <Copy className="h-4 w-4"/>}{copied ? 'Link copiado' : 'Copiar link'}</button>
+              <button onClick={() => void handleStop()} disabled={isStopping} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50 text-xs font-bold text-rose-800"><StopCircle className="h-4 w-4"/>{isStopping ? 'Encerrando…' : 'Encerrar link'}</button>
+            </div>
+          </>
+        )}
+        {error && <p role="alert" className="rounded-xl bg-rose-50 p-2 text-xs text-rose-800">{error}</p>}
       </div>
     </div>
   );

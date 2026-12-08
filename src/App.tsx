@@ -1,33 +1,33 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Header } from './components/Header';
 import { InteractiveMap } from './components/InteractiveMap';
 import { RouteSearchSheet } from './components/RouteSearchSheet';
 import { RouteComparisonCard } from './components/RouteComparisonCard';
 import { ReviewModal } from './components/ReviewModal';
 import { ShareTripModal } from './components/ShareTripModal';
-import { GuardianModal } from './components/GuardianModal';
 import { SOSModal } from './components/SOSModal';
 import { GuardianFeedModal } from './components/GuardianFeedModal';
 import { ActiveNavigationOverlay } from './components/ActiveNavigationOverlay';
 import { WelcomeOnboardingModal } from './components/WelcomeOnboardingModal';
-import { LiveMonitorView } from './components/LiveMonitorView';
-import { SecurityMonitorModal } from './components/SecurityMonitorModal';
+import { SharedTripMonitorView } from './components/SharedTripMonitorView';
 import { CommunityWelcomeDrawer } from './components/CommunityWelcomeDrawer';
 import { LandingPage } from './components/LandingPage';
 import { RouteFeedbackModal } from './components/RouteFeedbackModal';
+import { PrivacyModal } from './components/PrivacyModal';
+import { createSharedTrip, endSharedTrip, updateSharedTripLocation, type SharedTripTokens } from './services/sharedTrips';
 
 import type {
   LocationPoint,
   RouteOption,
   SafeHaven,
   CommunityAlert,
-  GuardianStats,
   SafetyReviewInput,
   GuardianTip,
   Coordinates
 } from './types';
 
-import { calculateSafetyRoutes } from './services/routingService';
+import { calculateDistanceKm, calculateSafetyRoutes } from './services/routingService';
+import { navigationVoiceService } from './services/navigationVoiceService';
 import { getRouteTimeBand, loadRouteSegmentSignals, submitRouteSignal, type RouteSegmentSignal, type RouteTimeBand } from './services/routeSignals';
 import { isSupabaseConfigured } from './services/supabase';
 import {
@@ -36,6 +36,8 @@ import {
   loadGuardianTips,
   sendStreetReview,
   thankGuardianTip,
+  reportCommunityContent,
+  deleteMyAppData,
   subscribeToRealtimeAlerts,
   subscribeToRealtimeTips
 } from './services/supabaseService';
@@ -44,6 +46,11 @@ const OFFICIAL_APP_URL = 'https://rota-red-beta.vercel.app/';
 const LANDING_PAGE_URL = 'https://landing-page-rota-segura.vercel.app/';
 
 export function App() {
+  const [monitorToken] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const value = new URLSearchParams(window.location.search).get('monitor');
+    return value && value !== 'true' ? value : null;
+  });
   const [origin, setOrigin] = useState<LocationPoint | null>(null);
   const [destination, setDestination] = useState<LocationPoint | null>(null);
   const [routes, setRoutes] = useState<RouteOption[]>([]);
@@ -52,34 +59,45 @@ export function App() {
   const [isRouteFeedbackOpen, setIsRouteFeedbackOpen] = useState(false);
   const [tripRoute, setTripRoute] = useState<RouteOption | null>(null);
   const [tripTimeBand, setTripTimeBand] = useState<RouteTimeBand>('night');
+  const [activeShareTokens, setActiveShareTokens] = useState<SharedTripTokens | null>(null);
+  const latestLocationRef = useRef<Coordinates | null>(null);
+  const lastSharedLocationAtRef = useRef(0);
   const [routeSignals, setRouteSignals] = useState<RouteSegmentSignal[]>([]);
   const [routeSignalStatus, setRouteSignalStatus] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
+  const [gpsPositionAt, setGpsPositionAt] = useState<number | null>(null);
   const [isLocatingGps, setIsLocatingGps] = useState<boolean>(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
-  const [gpsWatchTrigger, setGpsWatchTrigger] = useState<number>(0);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+  const [isStartingNavigation, setIsStartingNavigation] = useState(false);
+  const [navigationStatus, setNavigationStatus] = useState<string | null>(null);
 
-  // Rastreamento Contínuo de GPS Real
+  // GPS é observado somente enquanto uma caminhada está ativa.
   useEffect(() => {
-    if (typeof window === 'undefined' || !('geolocation' in navigator) || gpsWatchTrigger === 0) return;
+    if (typeof window === 'undefined' || !('geolocation' in navigator) || !isNavigating) return;
     const watchId = navigator.geolocation.watchPosition(
       (pos) => {
         setUserLocation({
           lat: pos.coords.latitude,
           lng: pos.coords.longitude
         });
+        setGpsPositionAt(Date.now());
         setGpsError(null);
       },
       (err) => {
         console.warn('GPS watchPosition info:', err.message);
+        setGpsError('O GPS parou de atualizar. Confira a permissão de localização.');
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
     );
     return () => {
       navigator.geolocation.clearWatch(watchId);
     };
-  }, [gpsWatchTrigger]);
+  }, [isNavigating]);
+
+  useEffect(() => {
+    if (!isNavigating) navigationVoiceService.stop();
+  }, [isNavigating]);
 
   // Estados de Comunidade (se Supabase ativo, inicia vazio e carrega 100% da nuvem)
   const [safeHavens, setSafeHavens] = useState<SafeHaven[]>(() => {
@@ -94,9 +112,6 @@ export function App() {
     return [];
   });
 
-  const [guardianStats, setGuardianStats] = useState<GuardianStats>(() => {
-    return { score: 0, level: 'Guardiã Iniciante', reviewsGiven: 0, womenHelped: 0, badges: [] };
-  });
   const [communityStatus, setCommunityStatus] = useState<string | null>(isSupabaseConfigured ? null : 'Configure o Supabase para carregar e publicar relatos compartilhados.');
   const [routeError, setRouteError] = useState<string | null>(null);
   const [isCalculatingRoutes, setIsCalculatingRoutes] = useState(false);
@@ -106,11 +121,10 @@ export function App() {
   const [draftReportCoords, setDraftReportCoords] = useState<Coordinates | undefined>(undefined);
   const [draftReportStreet, setDraftReportStreet] = useState<string>('');
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
-  const [isGuardianModalOpen, setIsGuardianModalOpen] = useState(false);
   const [isSOSModalOpen, setIsSOSModalOpen] = useState(false);
   const [isFeedModalOpen, setIsFeedModalOpen] = useState(false);
-  const [isSecurityModalOpen, setIsSecurityModalOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState<boolean>(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
   const [showLanding, setShowLanding] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -125,13 +139,20 @@ export function App() {
     }
     return true;
   });
-  const [isMonitorMode, setIsMonitorMode] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      return params.get('monitor') === 'true';
-    }
-    return false;
-  });
+  useEffect(() => { latestLocationRef.current = userLocation; }, [userLocation]);
+
+  useEffect(() => {
+    if (!activeShareTokens || !isNavigating) return;
+    const timer = window.setInterval(() => {
+      const location = latestLocationRef.current;
+      if (!location || Date.now() - lastSharedLocationAtRef.current < 10000) return;
+      lastSharedLocationAtRef.current = Date.now();
+      void updateSharedTripLocation(activeShareTokens.ownerToken, location).catch(() => {
+        setNavigationStatus('Não consegui atualizar o link compartilhado. Confira a conexão; a pessoa que recebeu pode ver uma posição desatualizada.');
+      });
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [activeShareTokens, isNavigating]);
 
   // 1. Sincronização inicial com o Supabase e escuta Realtime
   useEffect(() => {
@@ -147,7 +168,9 @@ export function App() {
       setTips(cloudTips);
       setCommunityStatus(null);
     }
-    initCloudData().catch(() => setCommunityStatus('Não foi possível carregar o Supabase. Verifique a conexão, as tabelas e as políticas do banco.'));
+    const refreshCommunity = () => initCloudData().catch(() => setCommunityStatus('Não foi possível carregar o Supabase. Verifique a conexão, as tabelas e as políticas do banco.'));
+    void refreshCommunity();
+    const refreshTimer = window.setInterval(refreshCommunity, 60000);
 
     // Ouve novos alertas e novas dicas postadas por outras mulheres em tempo real (sem duplicar)
     const unsubAlerts = subscribeToRealtimeAlerts((newAlert) => {
@@ -171,6 +194,7 @@ export function App() {
     return () => {
       unsubAlerts();
       unsubTips();
+      window.clearInterval(refreshTimer);
     };
   }, []);
 
@@ -229,13 +253,13 @@ export function App() {
           lng: pos.coords.longitude
         };
         setUserLocation(coords);
+        setGpsPositionAt(Date.now());
         setOrigin({
           id: 'current-gps',
           name: 'Meu GPS Atual',
           address: 'Obtido via localização do aparelho',
           coords
         });
-        setGpsWatchTrigger((n) => n + 1);
         setIsLocatingGps(false);
       },
       (err) => {
@@ -265,14 +289,6 @@ export function App() {
     const savedTip = await sendStreetReview(review);
     setTips(prev => prev.some(tip => tip.id === savedTip.id) ? prev : [savedTip, ...prev]);
 
-    // A pontuação exibida é local à sessão; não há conta de usuária no projeto.
-    setGuardianStats(prev => ({
-      ...prev,
-      score: prev.score + 20,
-      reviewsGiven: prev.reviewsGiven + 1,
-      womenHelped: prev.womenHelped
-    }));
-
   };
 
   const handleThankTip = async (tipId: string) => {
@@ -286,46 +302,69 @@ export function App() {
 
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
 
-  const handleSimulateStep = () => {
-    if (!selectedRoute || selectedRoute.coordinates.length === 0) return;
-    setUserLocation(prev => {
-      if (!prev) {
-        const first = selectedRoute.coordinates[0];
-        return { lat: first[0], lng: first[1] };
-      }
-      let minIdx = 0;
-      let minDist = Infinity;
-      selectedRoute.coordinates.forEach(([lat, lng], idx) => {
-        const d = Math.hypot(lat - prev.lat, lng - prev.lng);
-        if (d < minDist) {
-          minDist = d;
-          minIdx = idx;
+  const handleStartNavigation = () => {
+    if (typeof window === 'undefined' || !('geolocation' in navigator)) {
+      setNavigationStatus('Este navegador não oferece GPS; a navegação ao vivo não pode ser iniciada.');
+      return;
+    }
+    setIsStartingNavigation(true);
+    setNavigationStatus(null);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        setUserLocation({ lat: position.coords.latitude, lng: position.coords.longitude });
+        setGpsPositionAt(Date.now());
+        setGpsError(null);
+        const actualOrigin: LocationPoint = { id: 'current-gps', name: 'Minha localização atual', address: 'GPS do aparelho', coords: { lat: position.coords.latitude, lng: position.coords.longitude } };
+        let routeToStart = selectedRoute;
+        if (destination && origin && calculateDistanceKm(actualOrigin.coords, origin.coords) * 1000 > 100) {
+          try {
+            const refreshed = await calculateSafetyRoutes(actualOrigin, destination, safeHavens, alerts, tips, routeSignals, getRouteTimeBand(new Date()));
+            if (!refreshed.length) throw new Error('Não encontrei uma rota a pé a partir da sua posição atual.');
+            setOrigin(actualOrigin);
+            setRoutes(refreshed);
+            setSelectedRouteId(refreshed[0].id);
+            routeToStart = refreshed[0];
+          } catch (error) {
+            setNavigationStatus(error instanceof Error ? error.message : 'Não consegui recalcular da sua posição.');
+            setIsStartingNavigation(false);
+            return;
+          }
         }
-      });
-      const nextIdx = Math.min(minIdx + 1, selectedRoute.coordinates.length - 1);
-      const nextCoord = selectedRoute.coordinates[nextIdx];
-      return { lat: nextCoord[0], lng: nextCoord[1] };
-    });
+        if (!routeToStart || !destination) {
+          setNavigationStatus('Escolha uma origem e um destino antes de iniciar.');
+          setIsStartingNavigation(false);
+          return;
+        }
+        setTripRoute(routeToStart);
+        setTripTimeBand(getRouteTimeBand(new Date()));
+        setIsNavigating(true);
+        setIsStartingNavigation(false);
+      },
+      (error) => {
+        setIsStartingNavigation(false);
+        setNavigationStatus(error.code === 1
+          ? 'Para iniciar a navegação ao vivo, permita o GPS. A rota continua disponível no mapa.'
+          : 'Não consegui obter o GPS. Confira a localização do aparelho e tente novamente.');
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
   };
 
-  // Se o usuário abriu um Link do Anjo (?monitor=true) ou clicou no simulador
-  if (isMonitorMode && selectedRoute && origin && destination) {
-    return (
-      <LiveMonitorView
-        route={selectedRoute}
-        origin={origin}
-        destination={destination}
-        safeHavens={safeHavens}
-        alerts={alerts}
-        onExitMonitor={() => {
-          setIsMonitorMode(false);
-          if (typeof window !== 'undefined') {
-            window.history.replaceState({}, '', window.location.pathname);
-          }
-        }}
-      />
-    );
-  }
+  const handleRecalculateRoute = async () => {
+    if (!userLocation || !destination) return;
+    const currentOrigin: LocationPoint = { id: 'current-gps', name: 'Minha localização atual', address: 'GPS do aparelho', coords: userLocation };
+    setNavigationStatus('Recalculando a rota a partir da sua posição…');
+    try {
+      const recalculated = await calculateSafetyRoutes(currentOrigin, destination, safeHavens, alerts, tips, routeSignals, getRouteTimeBand(new Date()));
+      if (!recalculated.length) throw new Error('Não encontrei uma alternativa pedestre daqui.');
+      setOrigin(currentOrigin);
+      setRoutes(recalculated);
+      setSelectedRouteId(recalculated[0].id);
+      setNavigationStatus(null);
+    } catch (error) {
+      setNavigationStatus(error instanceof Error ? error.message : 'Não foi possível recalcular.');
+    }
+  };
 
   const handleEnterApp = () => {
     if (typeof window !== 'undefined' && window.location.hostname.includes('landing-page')) {
@@ -342,6 +381,39 @@ export function App() {
     }
     setShowLanding(true);
   };
+
+  const handleStartSharing = async () => {
+    if (!selectedRoute || !origin || !destination || !userLocation) throw new Error('Inicie a navegação com GPS antes de compartilhar.');
+    const tokens = await createSharedTrip(selectedRoute, origin, destination, userLocation);
+    setActiveShareTokens(tokens);
+    lastSharedLocationAtRef.current = Date.now();
+    return `${window.location.origin}${window.location.pathname}?monitor=${tokens.viewerToken}`;
+  };
+
+  const handleStopSharing = async () => {
+    if (!activeShareTokens) return;
+    await endSharedTrip(activeShareTokens.ownerToken);
+    setActiveShareTokens(null);
+  };
+
+  const handleFinishNavigation = () => {
+    setIsNavigating(false);
+    setIsRouteFeedbackOpen(true);
+    if (activeShareTokens) {
+      void endSharedTrip(activeShareTokens.ownerToken)
+        .then(() => setActiveShareTokens(null))
+        .catch(() => setNavigationStatus('Não consegui encerrar o link no servidor. Ele deixará de atualizar agora; confira o painel de compartilhamento para tentar encerrar novamente.'));
+    }
+  };
+
+  const handleDeleteMyData = async () => {
+    const removedCount = await deleteMyAppData();
+    setActiveShareTokens(null);
+    try { setTips(await loadGuardianTips()); } catch { /* Keep the local mural until the next refresh. */ }
+    return removedCount;
+  };
+
+  if (monitorToken) return <SharedTripMonitorView token={monitorToken} />;
 
   // Landing Page inicial explicativa (Versão Beta)
   if (showLanding) {
@@ -360,14 +432,11 @@ export function App() {
   }
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-slate-50 text-slate-800 overflow-hidden select-none">
+    <div className="flex flex-col h-screen w-screen bg-slate-50 text-slate-800 overflow-hidden">
       {/* 1. Header Minimalista */}
       <Header
-        stats={guardianStats}
-        onOpenGuardianModal={() => setIsGuardianModalOpen(true)}
         onOpenSOSModal={() => setIsSOSModalOpen(true)}
         onOpenWelcomeModal={() => setShowWelcome(true)}
-        onOpenSecurityModal={() => setIsSecurityModalOpen(true)}
         onOpenFeedModal={() => setIsFeedModalOpen(true)}
         onOpenLanding={handleOpenLanding}
       />
@@ -379,6 +448,7 @@ export function App() {
         {isCalculatingRoutes && <div role="status" className="absolute bottom-3 left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-sky-200 bg-white px-3 py-2 text-center text-xs text-sky-900 shadow">Calculando caminhos pedestres e comparando os relatos próximos…</div>}
         {!isCalculatingRoutes && !routeError && origin && destination && routes.length === 0 && <div role="status" className="absolute bottom-3 left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">O serviço não encontrou um caminho a pé entre esses pontos.</div>}
         {routeSignalStatus && <div role="status" className="absolute top-[4.5rem] left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-sky-200 bg-white/95 px-3 py-2 text-[11px] text-sky-900 shadow">{routeSignalStatus}</div>}
+        {navigationStatus && <div role="status" className="absolute top-[7rem] left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950 shadow">{navigationStatus}</div>}
         <InteractiveMap
           routes={routes}
           selectedRouteId={selectedRouteId}
@@ -387,6 +457,7 @@ export function App() {
           alerts={alerts}
           routeSignals={routeSignals}
           routeTimeBand={getRouteTimeBand(new Date())}
+          onReportAlert={(alertId, reason) => reportCommunityContent('alert', alertId, reason)}
           originCoords={origin?.coords}
           destinationCoords={destination?.coords}
           userLocation={userLocation}
@@ -410,11 +481,9 @@ export function App() {
             destination={destination}
             safeHavens={safeHavens}
             userLocation={userLocation}
-            onSimulateStep={handleSimulateStep}
-            onFinishNavigation={() => {
-              setIsNavigating(false);
-              setIsRouteFeedbackOpen(true);
-            }}
+            gpsPositionAt={gpsPositionAt}
+            onRecalculateRoute={() => void handleRecalculateRoute()}
+            onFinishNavigation={handleFinishNavigation}
             onOpenShareModal={() => setIsShareModalOpen(true)}
           />
         )}
@@ -461,10 +530,9 @@ export function App() {
               onOpenFeedModal={() => setIsFeedModalOpen(true)}
               onStartNavigation={() => {
                 if (!selectedRoute) return;
-                setTripRoute(selectedRoute);
-                setTripTimeBand(getRouteTimeBand(new Date()));
-                setIsNavigating(true);
+                handleStartNavigation();
               }}
+              isStartingNavigation={isStartingNavigation}
               tipsCount={tips.length}
               routeSignals={routeSignals}
               routeTimeBand={getRouteTimeBand(new Date())}
@@ -480,6 +548,7 @@ export function App() {
         tips={tips}
         onOpenReviewModal={() => setIsReviewModalOpen(true)}
         onThankTip={handleThankTip}
+        onReportTip={(tipId, reason) => reportCommunityContent('tip', tipId, reason)}
       />
       <ReviewModal
         isOpen={isReviewModalOpen}
@@ -516,14 +585,10 @@ export function App() {
         selectedRoute={selectedRoute}
         origin={origin}
         destination={destination}
-        onPreviewMonitor={() => setIsMonitorMode(true)}
+        activeShareLink={activeShareTokens ? `${window.location.origin}${window.location.pathname}?monitor=${activeShareTokens.viewerToken}` : null}
+        onStartSharing={handleStartSharing}
+        onStopSharing={handleStopSharing}
       />}
-
-      <GuardianModal
-        isOpen={isGuardianModalOpen}
-        onClose={() => setIsGuardianModalOpen(false)}
-        stats={guardianStats}
-      />
 
       <SOSModal
         isOpen={isSOSModalOpen}
@@ -536,12 +601,11 @@ export function App() {
           setShowWelcome(false);
           localStorage.setItem('rs_welcomed', 'true');
         }}
+        onOpenPrivacy={() => { setShowWelcome(false); setIsPrivacyOpen(true); }}
       />
 
-      <SecurityMonitorModal
-        isOpen={isSecurityModalOpen}
-        onClose={() => setIsSecurityModalOpen(false)}
-      />
+      <PrivacyModal isOpen={isPrivacyOpen} onClose={() => setIsPrivacyOpen(false)} onDeleteMyData={handleDeleteMyData} />
+
     </div>
   );
 }

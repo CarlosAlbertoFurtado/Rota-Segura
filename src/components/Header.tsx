@@ -1,13 +1,9 @@
 import React from 'react';
 import { PhoneCall, HelpCircle, HeartHandshake } from 'lucide-react';
-import type { GuardianStats } from '../types';
 
 interface HeaderProps {
-  stats: GuardianStats;
-  onOpenGuardianModal: () => void;
   onOpenSOSModal: () => void;
   onOpenWelcomeModal?: () => void;
-  onOpenSecurityModal?: () => void;
   onOpenFeedModal?: () => void;
   onOpenLanding?: () => void;
 }

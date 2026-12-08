@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { X, MessageSquareHeart, Heart, Users, Plus } from 'lucide-react';
+import { X, MessageSquareHeart, Heart, Users, Plus, Flag } from 'lucide-react';
 import type { GuardianTip } from '../types';
+import type { CommunityReportReason } from '../services/supabaseService';
 
 interface GuardianFeedModalProps {
   isOpen: boolean;
@@ -8,6 +9,7 @@ interface GuardianFeedModalProps {
   tips: GuardianTip[];
   onOpenReviewModal: () => void;
   onThankTip: (tipId: string) => Promise<void>;
+  onReportTip: (tipId: string, reason: CommunityReportReason) => Promise<boolean>;
 }
 
 export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
@@ -15,9 +17,13 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
   onClose,
   tips,
   onOpenReviewModal,
-  onThankTip
+  onThankTip,
+  onReportTip
 }) => {
   const [thankedIds, setThankedIds] = useState<string[]>([]);
+  const [reportedIds, setReportedIds] = useState<string[]>([]);
+  const [reportReasons, setReportReasons] = useState<Record<string, CommunityReportReason | ''>>({});
+  const [reportMessage, setReportMessage] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'urgent' | 'safe'>('all');
 
   if (!isOpen) return null;
@@ -39,12 +45,27 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
     }
   };
 
+  const handleReport = async (tipId: string) => {
+    const reason = reportReasons[tipId];
+    if (!reason) return;
+    try {
+      const wasCreated = await onReportTip(tipId, reason);
+      setReportedIds(prev => prev.includes(tipId) ? prev : [...prev, tipId]);
+      setReportMessage(wasCreated
+        ? 'Sinalizado para revisão manual. O relato pode continuar visível até ser revisado.'
+        : 'Você já havia sinalizado este relato. Ele aguarda revisão manual.');
+    } catch (error) {
+      setReportMessage(error instanceof Error ? error.message : 'Não foi possível enviar a denúncia.');
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" aria-labelledby="guardian-feed-title" className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200">
       <div className="bg-white border border-slate-200 w-full max-w-md rounded-[28px] p-5 shadow-2xl relative max-h-[85vh] flex flex-col text-slate-800">
         {/* Fechar */}
         <button
           onClick={onClose}
+          aria-label="Fechar mural da comunidade"
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-full bg-slate-100 hover:bg-slate-200 transition"
         >
           <X className="w-4 h-4" />
@@ -56,7 +77,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
             <MessageSquareHeart className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-extrabold text-base text-[#041B2D]">Mural da Rede de Mulheres</h3>
+            <h3 id="guardian-feed-title" className="font-extrabold text-base text-[#041B2D]">Mural da Rede de Mulheres</h3>
             <p className="text-xs text-slate-500 font-medium">Relatos enviados pela comunidade, ordenados por trecho</p>
           </div>
         </div>
@@ -85,6 +106,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
 
         {/* Lista de Recados com Rolagem */}
         <div className="flex-1 overflow-y-auto py-3 space-y-3 pr-1">
+          {reportMessage && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">{reportMessage}</p>}
           {filteredTips.length === 0 && <p className="py-8 text-center text-xs text-slate-500">Ainda não há relatos publicados nesta categoria.</p>}
           {filteredTips.map((tip) => {
             const hasThanked = thankedIds.includes(tip.id);
@@ -134,15 +156,17 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                 </p>
 
                 {/* Rodapé do Card com Agradecimento */}
-                <div className="flex items-center justify-between pt-2.5 mt-1 border-t border-slate-200/60">
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 mt-1 border-t border-slate-200/60">
                   <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1">
                     <Users className="w-3 h-3 text-slate-400" />
                     Relato de usuária • não verificado
                   </span>
 
+                  <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => handleThank(tip.id)}
-                    className={`flex items-center gap-1.5 text-xs px-3 py-1 rounded-full transition active:scale-95 font-bold ${
+                    aria-label={`Agradecer relato, ${tip.thanksCount} agradecimentos`}
+                    className={`flex min-h-11 items-center gap-1.5 text-xs px-3 py-1 rounded-full transition active:scale-95 font-bold ${
                       hasThanked
                         ? 'bg-rose-100 text-rose-700 border border-rose-300'
                         : 'bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 shadow-xs'
@@ -152,6 +176,18 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                     <span>{hasThanked ? 'Agradeceu!' : 'Agradecer'}</span>
                     <span className="opacity-75">({tip.thanksCount})</span>
                   </button>
+                  <select aria-label="Motivo da denúncia" value={reportReasons[tip.id] || ''} disabled={reportedIds.includes(tip.id)} onChange={(event) => setReportReasons(prev => ({ ...prev, [tip.id]: event.target.value as CommunityReportReason | '' }))} className="min-h-11 max-w-32 rounded-full border border-slate-200 bg-white px-2 text-[11px] text-slate-700">
+                    <option value="">Denunciar…</option>
+                    <option value="false_information">Informação falsa</option>
+                    <option value="personal_information">Dado pessoal</option>
+                    <option value="abuse">Abuso</option>
+                    <option value="outdated">Desatualizado</option>
+                    <option value="other">Outro</option>
+                  </select>
+                  <button type="button" disabled={!reportReasons[tip.id] || reportedIds.includes(tip.id)} onClick={() => void handleReport(tip.id)} className="inline-flex min-h-11 items-center gap-1 rounded-full border border-slate-200 px-3 text-[11px] font-bold text-slate-700 disabled:opacity-40">
+                    <Flag className="h-3.5 w-3.5"/>{reportedIds.includes(tip.id) ? 'Sinalizado' : 'Enviar'}
+                  </button>
+                  </div>
                 </div>
               </div>
             );

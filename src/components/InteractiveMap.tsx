@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import { Plus, Minus, LocateFixed, PlusCircle } from 'lucide-react';
 import type { RouteOption, SafeHaven, CommunityAlert, Coordinates } from '../types';
 import { getSegmentKey, type RouteSegmentSignal, type RouteTimeBand } from '../services/routeSignals';
+import type { CommunityReportReason } from '../services/supabaseService';
 
 interface InteractiveMapProps {
   routes: RouteOption[];
@@ -19,7 +20,31 @@ interface InteractiveMapProps {
   isNavigating?: boolean;
   onMapClick?: (coords: Coordinates) => void;
   onQuickReport?: () => void;
+  onReportAlert?: (alertId: string, reason: CommunityReportReason) => Promise<boolean>;
 }
+
+const AlertReportControl: React.FC<{ alertId: string; onReport: NonNullable<InteractiveMapProps['onReportAlert']> }> = ({ alertId, onReport }) => {
+  const [reason, setReason] = useState<CommunityReportReason | ''>('');
+  const [status, setStatus] = useState('');
+  const [busy, setBusy] = useState(false);
+  const submit = async () => {
+    if (!reason) return;
+    setBusy(true);
+    try { await onReport(alertId, reason); setStatus('Sinalizado para revisão manual.'); }
+    catch (error) { setStatus(error instanceof Error ? error.message : 'Não foi possível enviar a denúncia.'); }
+    finally { setBusy(false); }
+  };
+  return <div className="mt-2 border-t border-slate-200 pt-2">
+    <label className="sr-only" htmlFor={`report-${alertId}`}>Motivo da denúncia</label>
+    <div className="flex gap-1.5">
+      <select id={`report-${alertId}`} value={reason} onChange={event => setReason(event.target.value as CommunityReportReason | '')} className="min-h-10 min-w-0 flex-1 rounded-lg border border-slate-200 px-2 text-xs">
+        <option value="">Denunciar alerta…</option><option value="false_information">Informação falsa</option><option value="personal_information">Dado pessoal</option><option value="abuse">Abuso</option><option value="outdated">Desatualizado</option><option value="other">Outro</option>
+      </select>
+      <button type="button" disabled={!reason || busy} onClick={() => void submit()} className="min-h-10 rounded-lg bg-slate-900 px-3 text-xs font-bold text-white disabled:opacity-40">{busy ? '…' : 'Enviar'}</button>
+    </div>
+    {status && <p role="status" className="mt-1 text-[10px] text-amber-800">{status} O alerta pode permanecer visível até a revisão.</p>}
+  </div>;
+};
 
 const createMarkerIcon = (bgColor: string, svgContent: string, size = 26) => {
   const half = size / 2;
@@ -214,7 +239,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   userLocation,
   isNavigating,
   onMapClick,
-  onQuickReport
+  onQuickReport,
+  onReportAlert
 }) => {
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
   const centerLat = userLocation ? userLocation.lat : originCoords ? originCoords.lat : -23.5583;
@@ -351,8 +377,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           >
             <Popup>
               <div className="p-1 text-center">
-                <span className="text-xs font-bold text-emerald-700 block">Sua Posição ao Vivo</span>
-                <span className="text-[10px] text-slate-500">GPS conectado e acompanhando</span>
+                <span className="text-xs font-bold text-emerald-700 block">Minha última posição</span>
+                <span className="text-[10px] text-slate-500">Atualizada durante a navegação com GPS</span>
               </div>
             </Popup>
           </Marker>
@@ -363,7 +389,7 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
           <Marker position={[destinationCoords.lat, destinationCoords.lng]} icon={destinationIcon}>
             <Popup>
               <div className="p-1">
-                <span className="text-xs font-bold text-brand-700">Destino Seguro</span>
+                <span className="text-xs font-bold text-brand-700">Destino</span>
               </div>
             </Popup>
           </Marker>
@@ -381,11 +407,12 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
               <Popup>
                 <div className="p-1 max-w-[210px]">
                   <span className="text-[10px] font-bold text-sky-700 uppercase tracking-wider block">
-                    Ponto de Apoio 24h
+                    {haven.isVerified ? 'Ponto verificado' : 'Ponto cadastrado · não verificado'}
                   </span>
                   <h4 className="font-bold text-slate-900 text-sm mt-0.5">{haven.name}</h4>
                   <p className="text-xs text-slate-600 mt-1">{haven.address}</p>
-                  <span className="text-emerald-700 font-bold text-xs mt-1 block">{haven.openHours}</span>
+                  <span className="text-slate-700 font-semibold text-xs mt-1 block">Horário informado: {haven.openHours || 'não informado'}. Confirme se está aberto.</span>
+                  {haven.sourceName && <span className="text-[10px] text-slate-500 mt-1 block">Fonte: {haven.sourceName}{haven.verifiedAt ? ` · verificado em ${new Date(haven.verifiedAt).toLocaleDateString('pt-BR')}` : ''}</span>}
                 </div>
               </Popup>
             </Marker>
@@ -408,6 +435,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                   </span>
                   <h4 className="font-bold text-slate-900 text-sm mt-1">{alert.title}</h4>
                   <p className="text-xs text-slate-600 mt-0.5">{alert.description}</p>
+                  <p className="mt-1 text-[10px] text-slate-500">Relato comunitário · não verificado · {new Date(alert.createdAt).toLocaleDateString('pt-BR')}</p>
+                  {onReportAlert && <AlertReportControl alertId={alert.id} onReport={onReportAlert} />}
                 </div>
               </Popup>
             </Marker>

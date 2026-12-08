@@ -14,6 +14,7 @@ interface RouteComparisonCardProps {
   tipsCount: number;
   routeSignals?: RouteSegmentSignal[];
   routeTimeBand?: RouteTimeBand;
+  isStartingNavigation?: boolean;
 }
 
 export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
@@ -26,7 +27,8 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
   onStartNavigation,
   tipsCount,
   routeSignals = [],
-  routeTimeBand = 'night'
+  routeTimeBand = 'night',
+  isStartingNavigation = false
 }) => {
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
   const selectedSignal = selectedRoute && routeSignals.filter(signal => signal.timeBand === routeTimeBand && getRouteSegmentKeys(selectedRoute).includes(signal.segmentKey));
@@ -104,11 +106,14 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
           {/* 3. Botão Principal Único */}
           <button
             onClick={onStartNavigation}
-            className="w-full bg-[#041B2D] hover:bg-teal-800 text-white font-bold py-3 px-4 rounded-full shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2 text-xs"
+            disabled={isStartingNavigation}
+            aria-describedby="gps-navigation-note"
+            className="w-full bg-[#041B2D] hover:bg-teal-800 text-white font-bold py-3 px-4 rounded-full shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2 text-xs disabled:opacity-60"
           >
             <Navigation className="w-3.5 h-3.5 fill-current text-teal-300" />
-            <span>Iniciar Caminhada ({selectedRoute.durationMinutes} min)</span>
+            <span>{isStartingNavigation ? 'Obtendo GPS…' : `Iniciar navegação com GPS (${selectedRoute.durationMinutes} min)`}</span>
           </button>
+          <p id="gps-navigation-note" className="px-1 text-[10px] leading-relaxed text-slate-500">O GPS será solicitado ao iniciar e acompanhado apenas durante a navegação.</p>
 
           {/* 4. Ações Secundárias Discretas */}
           <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-xs px-1">

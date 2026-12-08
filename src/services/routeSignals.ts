@@ -1,4 +1,4 @@
-import { isSupabaseConfigured, supabase } from './supabase';
+import { ensureAnonymousIdentity, isSupabaseConfigured, supabase } from './supabase';
 import type { RouteOption } from '../types';
 
 export interface RouteSegmentSignal {
@@ -58,6 +58,7 @@ export async function loadRouteSegmentSignals(): Promise<RouteSegmentSignal[]> {
 }
 
 export async function submitRouteSignal(route: RouteOption, timeBand: RouteTimeBand, wouldRepeat: boolean): Promise<void> {
+  await ensureAnonymousIdentity();
   const segmentKeys = getRouteSegmentKeys(route);
   if (!segmentKeys.length) throw new Error('Não foi possível preparar os trechos desta rota.');
   const { error } = await requireSupabase().rpc('submit_route_segment_feedback', {

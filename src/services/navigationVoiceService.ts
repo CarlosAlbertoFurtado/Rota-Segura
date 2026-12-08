@@ -6,6 +6,7 @@ export interface LiveGuidance {
   safeHavenNotice?: string;
   distanceToDestinationMeters: number;
   isArrived: boolean;
+  isOffRoute: boolean;
 }
 
 class NavigationVoiceService {
@@ -93,18 +94,31 @@ class NavigationVoiceService {
   computeLiveGuidance(
     userCoords: Coordinates,
     destination: LocationPoint,
-    _route: RouteOption,
+    route: RouteOption,
     safeHavens: SafeHaven[]
   ): LiveGuidance {
-    const distKm = calculateDistanceKm(userCoords, destination.coords);
-    const distanceMeters = Math.round(distKm * 1000);
-    const isArrived = distanceMeters <= 25;
+    const coordinates = route.coordinates;
+    let nearestIndex = 0;
+    let nearestDistanceKm = Infinity;
+    coordinates.forEach(([lat, lng], index) => {
+      const distance = calculateDistanceKm(userCoords, { lat, lng });
+      if (distance < nearestDistanceKm) { nearestDistanceKm = distance; nearestIndex = index; }
+    });
+    const finalPoint = coordinates[coordinates.length - 1];
+    const destinationDistance = finalPoint ? calculateDistanceKm(userCoords, { lat: finalPoint[0], lng: finalPoint[1] }) : calculateDistanceKm(userCoords, destination.coords);
+    const distanceMeters = Math.round(coordinates.slice(nearestIndex).reduce((sum, point, index, rest) => {
+      if (index === 0) return sum;
+      return sum + calculateDistanceKm({ lat: rest[index - 1][0], lng: rest[index - 1][1] }, { lat: point[0], lng: point[1] }) * 1000;
+    }, nearestDistanceKm * 1000));
+    const isArrived = destinationDistance * 1000 <= 30;
+    const isOffRoute = nearestDistanceKm * 1000 > 65;
 
     if (isArrived) {
       return {
-        instruction: `Você chegou ao seu destino seguro: ${destination.name}.`,
+        instruction: `Você chegou ao destino: ${destination.name}.`,
         distanceToDestinationMeters: distanceMeters,
-        isArrived: true
+        isArrived: true,
+        isOffRoute: false
       };
     }
 
@@ -113,24 +127,25 @@ class NavigationVoiceService {
     let safeHavenNotice: string | undefined;
 
     if (nearestHaven && nearestHaven.distanceMeters <= 250) {
-      safeHavenNotice = `Ponto seguro a ${nearestHaven.distanceMeters}m: ${nearestHaven.haven.name}`;
+      safeHavenNotice = `Ponto cadastrado a ${nearestHaven.distanceMeters}m: ${nearestHaven.haven.name}. Confirme se está aberto.`;
+    } else {
+      safeHavenNotice = 'Não há ponto de apoio cadastrado a até 250 m. Horários e funcionamento podem mudar.';
     }
 
-    // Instrução de percurso
-    let instruction = '';
-    if (distanceMeters > 500) {
-      instruction = `Siga em frente pela via iluminada. Destino a ${distanceMeters} metros.`;
-    } else if (distanceMeters > 150) {
-      instruction = `Continue pela calçada principal. Faltam cerca de ${distanceMeters} metros até ${destination.name}.`;
-    } else {
-      instruction = `Aproxime-se do destino: ${destination.name} está logo à frente (${distanceMeters}m).`;
+    const nextStep = route.instructions?.find(step => step.routeIndex > nearestIndex + 2);
+    let instruction = 'Siga pelo traçado destacado no mapa.';
+    if (isOffRoute) instruction = 'Você parece estar fora do trajeto calculado. Pare em um local seguro e toque em Recalcular rota.';
+    else if (nextStep) {
+      const distanceToStep = calculateDistanceKm(userCoords, nextStep.coordinate) * 1000;
+      instruction = distanceToStep < 45 ? nextStep.instruction : `Continue pelo traçado. Em cerca de ${Math.round(distanceToStep)} metros, ${nextStep.instruction.charAt(0).toLowerCase()}${nextStep.instruction.slice(1)}`;
     }
 
     return {
       instruction,
       safeHavenNotice,
       distanceToDestinationMeters: distanceMeters,
-      isArrived: false
+      isArrived: false,
+      isOffRoute
     };
   }
 }

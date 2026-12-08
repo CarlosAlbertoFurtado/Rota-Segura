@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  :focus-visible {
+    outline: 3px solid #0f766e;
+    outline-offset: 3px;
+  }
+
   body {
     @apply bg-slate-50 text-slate-800 antialiased selection:bg-brand-500 selection:text-white;
     -webkit-tap-highlight-color: transparent;

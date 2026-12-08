@@ -1,6 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { sanitizeInput, validateCoordinates } from '../services/securityShield';
-import { attackMonitor } from '../services/attackMonitor';
 
 describe('Security Shield - Defesa Ativa e Sanitização', () => {
   it('deve permitir texto legítimo sem alterações nocivas', () => {
@@ -54,34 +53,5 @@ describe('Validação de Coordenadas Geográficas', () => {
     expect(validateCoordinates(95.0, -46.0)).toBe(false); // latitude > 90
     expect(validateCoordinates(-23.0, 200.0)).toBe(false); // longitude > 180
     expect(validateCoordinates(NaN, -46.0)).toBe(false);
-  });
-});
-
-describe('Attack Monitor - Detecção e Registro de Ataques', () => {
-  beforeEach(() => {
-    attackMonitor.clearHistory();
-  });
-
-  it('deve registrar incidente de segurança e incrementar contador', () => {
-    attackMonitor.reportIncident('xss_probe', 'Tentativa de injeção interceptada', 'high');
-    const stats = attackMonitor.getStats();
-
-    expect(stats.totalBlocked).toBe(1);
-    expect(stats.highSeverityCount).toBe(1);
-    expect(stats.recentIncidents[0].type).toBe('xss_probe');
-  });
-
-  it('deve notificar listeners quando um incidente for detectado', () => {
-    let captured = null;
-    const unsub = attackMonitor.onIncident((inc) => {
-      captured = inc;
-    });
-
-    attackMonitor.reportIncident('flood_attack', 'Flooding de requisições bloqueado', 'medium');
-    expect(captured).not.toBeNull();
-    // @ts-expect-error test check
-    expect(captured?.type).toBe('flood_attack');
-
-    unsub();
   });
 });

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { calculateSafetyRoutes } from '../services/routingService';
-import { INITIAL_LOCATIONS, INITIAL_SAFE_HAVENS, INITIAL_ALERTS } from '../services/mockData';
+import { INITIAL_LOCATIONS, INITIAL_SAFE_HAVENS, INITIAL_ALERTS } from './fixtures';
 
 describe('Algoritmo de Rotas Seguras (Pedestrian Safety Routing)', () => {
   beforeEach(() => {

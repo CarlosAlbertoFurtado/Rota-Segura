@@ -29,7 +29,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
   const [editableStreet, setEditableStreet] = useState(streetName);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [message, setMessage] = useState('');
-  const [feltSafe, setFeltSafe] = useState(true);
+  const [feltSafe, setFeltSafe] = useState<boolean | null>(null);
   const [isUrgent, setIsUrgent] = useState(false);
   const [alertType, setAlertType] = useState<AlertType>('poor_lighting');
   const [isSuccess, setIsSuccess] = useState(false);
@@ -38,6 +38,13 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
 
   useEffect(() => {
     setEditableStreet(streetName);
+    if (isOpen) {
+      setSelectedTags([]);
+      setMessage('');
+      setFeltSafe(null);
+      setIsUrgent(false);
+      setSubmitError(null);
+    }
   }, [streetName, isOpen]);
 
   if (!isOpen) return null;
@@ -51,6 +58,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reportCoords) { setSubmitError('Selecione o ponto no mapa ou permita o GPS antes de enviar.'); return; }
+    if (feltSafe === null) { setSubmitError('Escolha “Sim” ou “Não” para registrar sua experiência.'); return; }
     setIsSubmitting(true);
     setSubmitError(null);
     try {
@@ -65,10 +73,11 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" aria-labelledby="review-modal-title" className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200">
       <div className="bg-white border border-slate-200 w-full max-w-md rounded-[28px] p-5 shadow-2xl relative text-slate-800">
         <button
           onClick={onClose}
+          aria-label="Fechar formulário de relato"
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-full bg-slate-100 hover:bg-slate-200 transition"
         >
           <X className="w-4 h-4" />
@@ -98,7 +107,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                   <HeartHandshake className="w-5 h-5" />
                 </span>
                 <div>
-                  <h3 className="font-extrabold text-base text-[#041B2D]">Avisar sobre este Trecho</h3>
+                  <h3 id="review-modal-title" className="font-extrabold text-base text-[#041B2D]">Avisar sobre este Trecho</h3>
                   <p className="text-xs text-slate-500 font-medium">Seu relato será gravado no mural compartilhado</p>
                 </div>
               </div>
@@ -163,13 +172,14 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
 
             {/* 3. Sensação de Segurança */}
             <div className="flex items-center justify-between bg-slate-50 p-2.5 rounded-2xl border border-slate-200">
-              <span className="text-xs text-slate-700 font-bold">Você se sentiu segura no geral?</span>
+              <span className="text-xs text-slate-700 font-bold">Como você se sentiu neste trecho? (obrigatório)</span>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setFeltSafe(true)}
+                  aria-pressed={feltSafe === true}
                   className={`px-3.5 py-1 rounded-full text-xs font-bold transition ${
-                    feltSafe
+                    feltSafe === true
                       ? 'bg-emerald-600 text-white shadow-sm'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
@@ -179,8 +189,9 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setFeltSafe(false)}
+                  aria-pressed={feltSafe === false}
                   className={`px-3.5 py-1 rounded-full text-xs font-bold transition ${
-                    !feltSafe
+                    feltSafe === false
                       ? 'bg-rose-600 text-white shadow-sm'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ShieldCheck, CheckCircle2, Share2, Volume2, VolumeX, AlertTriangle, Compass, Navigation } from 'lucide-react';
+import { ShieldCheck, CheckCircle2, Share2, Volume2, VolumeX, AlertTriangle, Navigation } from 'lucide-react';
 import type { RouteOption, LocationPoint, SafeHaven, Coordinates } from '../types';
 import { navigationVoiceService } from '../services/navigationVoiceService';
 
@@ -8,9 +8,10 @@ interface ActiveNavigationOverlayProps {
   destination: LocationPoint;
   safeHavens: SafeHaven[];
   userLocation: Coordinates | null;
+  gpsPositionAt: number | null;
   onFinishNavigation: () => void;
   onOpenShareModal: () => void;
-  onSimulateStep?: () => void;
+  onRecalculateRoute: () => void;
 }
 
 export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = ({
@@ -18,18 +19,18 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
   destination,
   safeHavens,
   userLocation,
+  gpsPositionAt,
   onFinishNavigation,
   onOpenShareModal,
-  onSimulateStep
+  onRecalculateRoute
 }) => {
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [showDeviationAlert, setShowDeviationAlert] = useState(false);
+  const [now, setNow] = useState(Date.now());
   const [isVoiceActive, setIsVoiceActive] = useState(true);
 
   // Contador de tempo de caminhada ao vivo
   useEffect(() => {
     const timer = setInterval(() => {
-      setElapsedSeconds(prev => prev + 1);
+      setNow(Date.now());
     }, 1000);
     return () => clearInterval(timer);
   }, []);
@@ -53,13 +54,19 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
     route,
     safeHavens
   );
+  const gpsAgeSeconds = gpsPositionAt ? Math.max(0, Math.floor((now - gpsPositionAt) / 1000)) : 0;
+  const gpsIsStale = !gpsPositionAt || gpsAgeSeconds > 30;
 
   // Fala a instrução sempre que a orientação mudar
   useEffect(() => {
-    if (isVoiceActive && guidance.instruction) {
+    if (gpsIsStale) {
+      navigationVoiceService.stop();
+      return;
+    }
+    if (isVoiceActive && !gpsIsStale && guidance.instruction) {
       navigationVoiceService.speak(guidance.instruction);
     }
-  }, [guidance.instruction, isVoiceActive]);
+  }, [guidance.instruction, isVoiceActive, gpsIsStale]);
 
   const toggleVoice = () => {
     const nextState = !isVoiceActive;
@@ -82,12 +89,12 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-black text-emerald-700 tracking-wide uppercase">
-                  Acompanhamento ao Vivo
+                  Navegação com GPS
                 </span>
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
               </div>
               <p className="text-xs text-slate-500 font-medium">
-                GPS conectado ({formatTime(elapsedSeconds)})
+                {gpsIsStale ? 'GPS sem atualização recente' : `GPS atualizado há ${formatTime(gpsAgeSeconds)}`}
               </p>
             </div>
           </div>
@@ -117,6 +124,7 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
         </div>
 
         {/* Instrução Direcionada em Tempo Real */}
+        {gpsIsStale && <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-2 text-xs font-semibold text-amber-950">Sem atualização recente do GPS. As instruções estão pausadas; confira o mapa e a localização do aparelho.</p>}
         <div className="bg-slate-50 rounded-2xl p-3 border border-slate-200/90 space-y-1.5">
           <div className="flex items-center gap-1.5 text-brand-700 text-[11px] font-bold">
             <Navigation className="w-3.5 h-3.5 text-brand-600 shrink-0" />
@@ -126,49 +134,25 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
             {guidance.instruction}
           </p>
           <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 text-[11px] text-slate-500 font-medium">
-            <span>Destino: <strong>{destination.name}</strong></span>
-            <span className="text-emerald-700 font-bold">{guidance.distanceToDestinationMeters}m restantes</span>
+                <span>Destino: <strong>{destination.name}</strong></span>
+                <span className="text-emerald-700 font-bold">~{guidance.distanceToDestinationMeters} m pela rota</span>
           </div>
         </div>
 
         {/* Notificação de Ponto Seguro Próximo */}
-        {guidance.safeHavenNotice ? (
+        {guidance.safeHavenNotice && (
           <div className="flex items-center gap-2 text-[11px] text-emerald-900 bg-emerald-50 p-2.5 rounded-2xl border border-emerald-200 font-semibold animate-in fade-in duration-200">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <span className="w-2 h-2 rounded-full bg-sky-500 shrink-0" />
             <span className="truncate">{guidance.safeHavenNotice}</span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 text-[11px] text-slate-600 bg-slate-50 p-2 rounded-2xl border border-slate-200 font-medium">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-            <span className="truncate">Trecho com iluminação pública e vigilância comercial.</span>
           </div>
         )}
       </div>
 
-      {/* 2. Alerta de Desvio Simulado */}
-      {showDeviationAlert && (
-        <div className="bg-white border-2 border-rose-300 rounded-[28px] p-4 shadow-2xl shadow-rose-200/50 pointer-events-auto animate-in zoom-in-95 duration-200 space-y-2 text-slate-800">
-          <div className="flex items-center gap-2 text-rose-600">
-            <AlertTriangle className="w-5 h-5 shrink-0" />
-            <h4 className="font-extrabold text-sm">Alerta: Desvio Detectado</h4>
-          </div>
-          <p className="text-xs text-slate-600 leading-relaxed font-medium">
-            Você entrou em uma travessa com menor iluminação. Deseja retornar para a rota protegida?
-          </p>
-          <div className="flex items-center gap-2 pt-1">
-            <button
-              onClick={() => setShowDeviationAlert(false)}
-              className="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-extrabold py-2.5 rounded-full text-xs shadow-md shadow-rose-200"
-            >
-              Voltar p/ Rota Segura
-            </button>
-            <button
-              onClick={() => setShowDeviationAlert(false)}
-              className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 px-4 rounded-full text-xs border border-slate-200"
-            >
-              Estou Bem
-            </button>
-          </div>
+      {!gpsIsStale && guidance.isOffRoute && (
+        <div role="alert" className="bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 shadow-xl pointer-events-auto space-y-2 text-rose-950">
+          <div className="flex items-center gap-2 text-rose-700"><AlertTriangle className="h-5 w-5" /><strong className="text-sm">Posição fora do trajeto</strong></div>
+          <p className="text-xs">O GPS indica distância do caminho calculado. Confira o mapa e recalcule quando estiver em um local seguro.</p>
+          <button onClick={onRecalculateRoute} className="w-full rounded-full bg-rose-700 py-2.5 text-xs font-bold text-white">Recalcular rota a partir daqui</button>
         </div>
       )}
 
@@ -180,10 +164,10 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
           className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-3.5 px-4 rounded-full shadow-lg shadow-emerald-600/30 active:scale-[0.98] transition flex items-center justify-center gap-2 text-sm"
         >
           <CheckCircle2 className="w-5 h-5" />
-          <span>Cheguei Bem! (Concluir)</span>
+          <span>Concluir caminhada</span>
         </button>
 
-        {/* Linha de Ações Secundárias e Simulador de Passos */}
+        {/* Ações disponíveis durante o trajeto */}
         <div className="flex items-center justify-between px-2 pt-0.5">
           <button
             onClick={onOpenShareModal}
@@ -193,26 +177,7 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
             <span>Compartilhar trajeto no WhatsApp</span>
           </button>
 
-          <div className="flex items-center gap-2">
-            {onSimulateStep && (
-              <button
-                onClick={onSimulateStep}
-                className="text-[11px] bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-2.5 py-1 rounded-full font-bold flex items-center gap-1"
-                title="Simula o deslocamento da pessoa caminhando pela rota"
-              >
-                <Compass className="w-3 h-3 text-brand-600" />
-                <span>Mover Passo</span>
-              </button>
-            )}
-
-            <button
-              onClick={() => setShowDeviationAlert(!showDeviationAlert)}
-              className="text-[10px] text-slate-400 hover:text-slate-600 py-1"
-              title="Testar alerta de desvio"
-            >
-              Desvio
-            </button>
-          </div>
+          <span className="text-[10px] text-slate-500">Orientações dependem do GPS e do mapa de ruas.</span>
         </div>
       </div>
     </div>

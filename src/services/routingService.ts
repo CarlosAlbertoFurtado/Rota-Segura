@@ -1,4 +1,4 @@
-import type { RouteOption, LocationPoint, SafeHaven, CommunityAlert, GuardianTip, Coordinates } from '../types';
+import type { RouteOption, RouteInstruction, LocationPoint, SafeHaven, CommunityAlert, GuardianTip, Coordinates } from '../types';
 import { getRouteSegmentKeysFromCoordinates, type RouteSegmentSignal, type RouteTimeBand } from './routeSignals';
 
 export function calculateDistanceKm(c1: Coordinates, c2: Coordinates): number {
@@ -14,22 +14,46 @@ function minDistanceToRouteKm(point: Coordinates, route: [number, number][]): nu
 }
 
 interface OsrmRouteResponse {
-  routes?: Array<{ geometry?: { coordinates?: [number, number][] }; distance?: number; duration?: number }>;
+  routes?: Array<{ geometry?: { coordinates?: [number, number][] }; distance?: number; duration?: number; legs?: Array<{ steps?: Array<{ name?: string; distance?: number; maneuver?: { type?: string; modifier?: string; exit?: number; location?: [number, number] } }> }> }>;
 }
 
-async function fetchWalkingRoutes(origin: Coordinates, destination: Coordinates): Promise<Array<{ coordinates: [number, number][]; distanceKm: number; durationMinutes: number }>> {
+function describeManeuver(type = '', modifier = '', roadName = '', exit?: number): string {
+  const road = roadName ? ` para ${roadName}` : '';
+  const direction: Record<string, string> = { left: 'à esquerda', right: 'à direita', 'slight left': 'levemente à esquerda', 'slight right': 'levemente à direita', 'sharp left': 'acentuadamente à esquerda', 'sharp right': 'acentuadamente à direita', uturn: 'faça o retorno' };
+  if (type === 'depart') return roadName ? `Comece pela ${roadName}.` : 'Comece pelo trajeto destacado no mapa.';
+  if (type === 'arrive') return 'Você está chegando ao destino.';
+  if (type === 'roundabout' || type === 'rotary') return `Na rotatória, pegue a ${exit || 'próxima'} saída${road}.`;
+  if (type === 'turn' || type === 'end of road' || type === 'fork') return `Vire ${direction[modifier] || 'na direção indicada'}${road}.`;
+  if (type === 'new name' || type === 'continue' || type === 'merge') return roadName ? `Continue pela ${roadName}.` : 'Continue pelo trajeto destacado.';
+  return roadName ? `Siga pela ${roadName}.` : 'Continue pelo trajeto destacado.';
+}
+
+async function fetchWalkingRoutes(origin: Coordinates, destination: Coordinates): Promise<Array<{ coordinates: [number, number][]; distanceKm: number; durationMinutes: number; instructions: RouteInstruction[] }>> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
     const path = `${origin.lng},${origin.lat};${destination.lng},${destination.lat}`;
-    const url = `https://routing.openstreetmap.de/routed-foot/route/v1/driving/${path}?overview=full&geometries=geojson&alternatives=3&steps=false`;
+    const url = `https://routing.openstreetmap.de/routed-foot/route/v1/driving/${path}?overview=full&geometries=geojson&alternatives=3&steps=true`;
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) throw new Error(`O serviço de rotas respondeu ${response.status}.`);
     const data = await response.json() as OsrmRouteResponse;
     const routes = (data.routes || []).flatMap((route) => {
       const coords = route.geometry?.coordinates;
       if (!Array.isArray(coords) || coords.length < 2 || typeof route.distance !== 'number' || typeof route.duration !== 'number') return [];
-      return [{ coordinates: coords.map(([lng, lat]) => [lat, lng] as [number, number]), distanceKm: route.distance / 1000, durationMinutes: Math.max(1, Math.round(route.duration / 60)) }];
+      const coordinates = coords.map(([lng, lat]) => [lat, lng] as [number, number]);
+      const instructions = (route.legs || []).flatMap(leg => leg.steps || []).flatMap(step => {
+        const [lng, lat] = step.maneuver?.location || [];
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
+        const coordinate = { lat: Number(lat), lng: Number(lng) };
+        let routeIndex = 0;
+        let closestDistance = Infinity;
+        coordinates.forEach(([pointLat, pointLng], index) => {
+          const distance = calculateDistanceKm(coordinate, { lat: pointLat, lng: pointLng });
+          if (distance < closestDistance) { closestDistance = distance; routeIndex = index; }
+        });
+        return [{ instruction: describeManeuver(step.maneuver?.type, step.maneuver?.modifier, step.name, step.maneuver?.exit), coordinate, routeIndex, distanceMeters: Math.round(step.distance || 0) }];
+      });
+      return [{ coordinates, distanceKm: route.distance / 1000, durationMinutes: Math.max(1, Math.round(route.duration / 60)), instructions }];
     });
     if (!routes.length) throw new Error('Não foi possível encontrar uma rota pedestre entre esses pontos.');
     return routes;
@@ -71,11 +95,17 @@ export async function calculateSafetyRoutes(
     const collectivePreference = candidateSignals.length
       ? candidateSignals.reduce((sum, signal) => sum + signal.repeatCount / signal.tripCount, 0) / candidateSignals.length
       : null;
-    // A modest ranking influence: the signal measures willingness to repeat, not verified safety.
-    const communityScore = -alertRisk + tipEvidence + (collectivePreference === null ? 0 : (collectivePreference - 0.5) * 4);
+    const recentlyVerifiedHavens = nearbyHavens.filter(haven => {
+      if (!haven.isVerified || !haven.verifiedAt) return false;
+      const checkedAt = Date.parse(haven.verifiedAt);
+      return Number.isFinite(checkedAt) && now - checkedAt <= 90 * 24 * 60 * 60 * 1000;
+    });
+    const supportEvidence = Math.min(1.5, recentlyVerifiedHavens.length * 0.5);
+    // Community preference and recently checked support locations are modest signals, never a safety guarantee.
+    const communityScore = -alertRisk + tipEvidence + supportEvidence + (collectivePreference === null ? 0 : (collectivePreference - 0.5) * 4);
     const warnings = [...nearbyAlerts.map((a) => `${a.streetName}: ${a.title}`), ...nearbyTips.filter((t) => t.feltSafe === false || t.isUrgent || /sem luz|escuro|desert|breu|assed|seguid|suspeit|perigo|atencao/i.test(t.tags.join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).map((t) => `${t.streetName}: ${t.message}`)];
     if (collectivePreference !== null && collectivePreference < 0.35) warnings.push('Baixa preferência relatada em trechos com amostra coletiva; isso não comprova risco.');
-    return { candidate, nearbyAlerts, nearbyHavens, nearbyTips, communityScore, warnings, candidateSignals, collectivePreference };
+    return { candidate, nearbyAlerts, nearbyHavens, nearbyTips, communityScore, warnings, candidateSignals, collectivePreference, recentlyVerifiedHavens };
   });
 
   // Compare only routes the walking router actually returned. No score is inferred when the community has no evidence.
@@ -103,8 +133,9 @@ export async function calculateSafetyRoutes(
       safeHavensCount: item.nearbyHavens.length,
       alertsCount: item.nearbyAlerts.length + item.nearbyTips.filter((t) => t.feltSafe === false || t.isUrgent).length,
       coordinates: item.candidate.coordinates,
+      instructions: item.candidate.instructions,
       color: tier === 'safest' ? '#0D9488' : tier === 'balanced' ? '#F59E0B' : '#E11D48',
-      summaryHighlights: [...(evidenceCount ? [`${item.nearbyAlerts.length} alerta(s) e ${item.nearbyTips.length} relato(s) da comunidade`] : ['Nenhum relato próximo; isso não confirma que a via seja segura']), ...(collectiveDescription ? [collectiveDescription] : [])],
+      summaryHighlights: [...(evidenceCount ? [`${item.nearbyAlerts.length} alerta(s) e ${item.nearbyTips.length} relato(s) da comunidade`] : ['Nenhum relato próximo; isso não confirma que a via seja segura']), ...(item.recentlyVerifiedHavens.length ? [`${item.recentlyVerifiedHavens.length} ponto(s) conferidos recentemente; confirme se estão abertos`] : []), ...(collectiveDescription ? [collectiveDescription] : [])],
       warnings: item.warnings
     };
   });

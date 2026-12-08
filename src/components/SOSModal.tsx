@@ -25,7 +25,7 @@ const EMERGENCY_CONTACTS: EmergencyContact[] = [
   {
     number: '180',
     name: 'Central da Mulher',
-    description: 'Acolhimento, denúncias de assédio e violência contra a mulher',
+    description: 'Orientação, acolhimento e denúncias. Em risco imediato, ligue 190.',
     bgColor: 'bg-brand-600 hover:bg-brand-500 shadow-brand-500/25 text-white',
     icon: HeartHandshake
   },
@@ -91,11 +91,12 @@ export const SOSModal: React.FC<SOSModalProps> = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" aria-labelledby="sos-modal-title" className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 animate-in fade-in duration-200">
       <div className="bg-white border border-slate-200 w-full max-w-md rounded-[28px] p-5 shadow-2xl relative space-y-4 max-h-[92vh] flex flex-col text-slate-800">
         {/* Botão de Fechar Arredondado */}
         <button
           onClick={onClose}
+          aria-label="Fechar central SOS"
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-full bg-slate-100 hover:bg-slate-200 transition"
         >
           <X className="w-4 h-4" />
@@ -107,7 +108,7 @@ export const SOSModal: React.FC<SOSModalProps> = ({ isOpen, onClose }) => {
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-extrabold text-base text-slate-900">Central de Emergência SOS</h3>
+            <h3 id="sos-modal-title" className="font-extrabold text-base text-slate-900">Central de Emergência SOS</h3>
             <p className="text-xs text-slate-500">Linhas oficiais gratuitas de socorro público</p>
           </div>
         </div>
@@ -154,7 +155,7 @@ export const SOSModal: React.FC<SOSModalProps> = ({ isOpen, onClose }) => {
             <span className="text-[10px] text-amber-700 font-bold bg-amber-100 px-2 py-0.5 rounded-full">Alarme Alto</span>
           </div>
           <p className="text-[10px] text-amber-800 leading-tight font-medium">
-            Toca um som agudo contínuo para atrair a atenção de transeuntes ao redor se sentir risco iminente.
+            Toca apenas um som neste aparelho. Não chama a polícia nem envia sua localização ou avisa contatos.
           </p>
 
           <button
@@ -166,7 +167,7 @@ export const SOSModal: React.FC<SOSModalProps> = ({ isOpen, onClose }) => {
             }`}
           >
             <Volume2 className="w-4 h-4" />
-            <span>{isPlayingSiren ? 'Disparando Alarme... (Toque p/ parar)' : 'Tocar Sirene de Emergência'}</span>
+            <span>{isPlayingSiren ? 'Som local ativo (toque para parar)' : 'Testar som local'}</span>
           </button>
         </div>
 

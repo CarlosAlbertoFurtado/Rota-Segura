@@ -3,20 +3,23 @@ import { X, Shield, Users, HeartHandshake, Check } from 'lucide-react';
 interface WelcomeOnboardingModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpenPrivacy: () => void;
 }
 
 export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
   isOpen,
-  onClose
+  onClose,
+  onOpenPrivacy
 }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" aria-labelledby="welcome-modal-title" className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200">
       <div className="bg-white border border-slate-200 w-full max-w-sm rounded-3xl p-6 shadow-2xl relative text-center space-y-4 text-slate-800">
         {/* Fechar */}
         <button
           onClick={onClose}
+          aria-label="Fechar apresentação"
           className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 p-2 rounded-full bg-slate-100 hover:bg-slate-200 transition"
         >
           <X className="w-4 h-4" />
@@ -29,7 +32,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
 
         {/* Título */}
         <div className="space-y-1">
-          <h3 className="font-extrabold text-base text-slate-900">Sobre o Rota Segura</h3>
+          <h3 id="welcome-modal-title" className="font-extrabold text-base text-slate-900">Sobre o Rota Segura</h3>
           <p className="text-xs text-slate-500 font-medium">
             Relatos comunitários ajudam a comparar caminhos; não atestam segurança.
           </p>
@@ -76,6 +79,7 @@ export const WelcomeOnboardingModal: React.FC<WelcomeOnboardingModalProps> = ({
           <Check className="w-4 h-4 text-emerald-400" />
           <span>Entendi e Quero Navegar</span>
         </button>
+        <button onClick={onOpenPrivacy} className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-slate-200 text-xs font-bold text-slate-700">Privacidade e apagar meus dados</button>
       </div>
     </div>
   );
