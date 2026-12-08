@@ -12,7 +12,7 @@ function minDistanceToRouteKm(point: Coordinates, route: [number, number][]): nu
   return route.reduce((min, [lat, lng]) => Math.min(min, calculateDistanceKm(point, { lat, lng })), Infinity);
 }
 
-interface ValhallaRouteResponse {
+interface OsrmRouteResponse {
   routes?: Array<{ geometry?: { coordinates?: [number, number][] }; distance?: number; duration?: number }>;
 }
 
@@ -20,24 +20,11 @@ async function fetchWalkingRoutes(origin: Coordinates, destination: Coordinates)
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const response = await fetch('https://valhalla1.openstreetmap.de/route', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        locations: [
-          { lat: origin.lat, lon: origin.lng, type: 'break' },
-          { lat: destination.lat, lon: destination.lng, type: 'break' }
-        ],
-        costing: 'pedestrian',
-        alternates: 2,
-        format: 'osrm',
-        shape_format: 'geojson',
-        directions_type: 'none'
-      })
-    });
+    const path = `${origin.lng},${origin.lat};${destination.lng},${destination.lat}`;
+    const url = `https://routing.openstreetmap.de/routed-foot/route/v1/driving/${path}?overview=full&geometries=geojson&alternatives=3&steps=false`;
+    const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) throw new Error(`O serviço de rotas respondeu ${response.status}.`);
-    const data = await response.json() as ValhallaRouteResponse;
+    const data = await response.json() as OsrmRouteResponse;
     const routes = (data.routes || []).flatMap((route) => {
       const coords = route.geometry?.coordinates;
       if (!Array.isArray(coords) || coords.length < 2 || typeof route.distance !== 'number' || typeof route.duration !== 'number') return [];
@@ -108,16 +95,32 @@ export async function calculateSafetyRoutes(
   });
 }
 
+interface PhotonResponse {
+  features?: Array<{
+    geometry?: { coordinates?: [number, number] };
+    properties?: Record<string, string | undefined>;
+  }>;
+}
+
 export async function searchAddress(query: string): Promise<LocationPoint[]> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ' Brasil')}&limit=5&countrycodes=br`, { signal: controller.signal });
-    if (!response.ok) return [];
-    const data = await response.json();
-    return data.map((item: Record<string, string>, idx: number) => ({ id: `nom-${idx}-${Date.now()}`, name: item.display_name.split(',')[0], address: item.display_name, coords: { lat: Number(item.lat), lng: Number(item.lon) } }));
-  } catch {
-    return [];
+    const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(`${query} Brasil`)}&lang=pt&limit=5`, { signal: controller.signal });
+    if (!response.ok) throw new Error(`A busca de endereços respondeu ${response.status}.`);
+    const data = await response.json() as PhotonResponse;
+    return (data.features || []).flatMap((feature, idx) => {
+      const [lng, lat] = feature.geometry?.coordinates || [];
+      const place = feature.properties || {};
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return [];
+      const street = [place.street, place.housenumber].filter(Boolean).join(' ');
+      const name = place.name || street || place.city || place.district || 'Local encontrado';
+      const address = [street, place.district, place.city, place.state, place.country].filter(Boolean).join(', ');
+      return [{ id: `photon-${idx}-${Date.now()}`, name, address, coords: { lat: Number(lat), lng: Number(lng) } }];
+    });
+  } catch (error) {
+    if (error instanceof Error && error.name === 'AbortError') throw new Error('A busca de endereços demorou demais. Tente novamente.');
+    throw new Error('Não foi possível consultar endereços agora. Verifique a conexão e tente novamente.');
   } finally {
     clearTimeout(timeout);
   }

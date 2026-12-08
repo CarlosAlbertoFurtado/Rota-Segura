@@ -33,7 +33,9 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
   const [searchResults, setSearchResults] = useState<LocationPoint[]>([]);
   const [isLoadingSearch, setIsLoadingSearch] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchRequestRef = useRef(0);
 
   useEffect(() => {
     onSearchOpenChange?.(activeSearchMode !== null);
@@ -47,6 +49,8 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
 
   const handleSearch = (query: string) => {
     setSearchQuery(query);
+    const requestId = ++searchRequestRef.current;
+    setSearchError(null);
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     if (query.trim().length < 3) {
@@ -58,11 +62,20 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
 
     setIsLoadingSearch(true);
     debounceRef.current = setTimeout(async () => {
-      const results = await searchAddress(query);
-      setSearchResults(results);
-      setIsLoadingSearch(false);
-      setHasSearched(true);
-    }, 350);
+      try {
+        const results = await searchAddress(query);
+        if (requestId !== searchRequestRef.current) return;
+        setSearchResults(results);
+        setHasSearched(true);
+      } catch (error) {
+        if (requestId !== searchRequestRef.current) return;
+        setSearchResults([]);
+        setHasSearched(true);
+        setSearchError(error instanceof Error ? error.message : 'Falha ao buscar endereço.');
+      } finally {
+        if (requestId === searchRequestRef.current) setIsLoadingSearch(false);
+      }
+    }, 900);
   };
 
   const handleSelectLocation = (loc: LocationPoint) => {
@@ -75,6 +88,8 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
     setSearchQuery('');
     setSearchResults([]);
     setHasSearched(false);
+    setSearchError(null);
+    searchRequestRef.current++;
   };
 
   return (
@@ -188,11 +203,15 @@ export const RouteSearchSheet: React.FC<RouteSearchSheetProps> = ({
 
           {isLoadingSearch && (
             <p className="text-xs text-brand-600 py-2.5 text-center animate-pulse font-medium">
-              Buscando caminhos pedestres e relatos da comunidade...
+              Buscando endereços...
             </p>
           )}
 
-          {!isLoadingSearch && hasSearched && searchResults.length === 0 && (
+          {!isLoadingSearch && searchError && (
+            <p role="alert" className="text-xs text-rose-700 py-2.5 text-center">{searchError}</p>
+          )}
+
+          {!isLoadingSearch && hasSearched && !searchError && searchResults.length === 0 && (
             <p className="text-xs text-slate-500 py-2.5 text-center">
               Nenhum endereço encontrado. Tente incluir o bairro ou cidade.
             </p>

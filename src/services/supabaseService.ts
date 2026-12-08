@@ -7,25 +7,38 @@ function requireCloud() {
   return supabase;
 }
 
+const legacyExampleTips = new Set([
+  'Passei às 23h voltando do metrô. Calçada super clara, vários porteiros na rua e a padaria ainda estava aberta. Me senti 100% segura.',
+  'Dica de ouro: andem pelo lado esquerdo da rua! Tem mais luz dos prédios e o café 24h tem mesas na calçada. Não vão pelo lado do terreno baldio.',
+  'Passei apressada agora pouco. O trecho perto das árvores grandes tá bem escuro e não passa quase ninguém. Se puderem, deem a volta pela Alameda Santos.'
+]);
+const legacyExampleAlerts = new Set(['3 postes de luz apagados após a esquina', 'Rua sem movimento após as 22h']);
+const legacyExampleHavens = new Set([
+  'Droga Raia 24h - Brigadeiro',
+  'Posto Ipiranga 24h & Loja AmPm',
+  '1º Batalhão Polícia Militar Paulista',
+  'Café & Livraria 24h Suporte Lilás'
+]);
+
 export async function loadSafeHavens(): Promise<SafeHaven[]> {
   const client = requireCloud();
   const { data, error } = await client.from('safe_havens').select('*').order('created_at', { ascending: false });
   if (error) throw error;
-  return (data || []).map((item) => ({ id: item.id, name: item.name, type: item.type, coords: { lat: item.latitude, lng: item.longitude }, address: item.address, openHours: item.open_hours, isVerified: item.is_verified, phone: item.phone, description: item.description }));
+  return (data || []).filter((item) => !legacyExampleHavens.has(item.name)).map((item) => ({ id: item.id, name: item.name, type: item.type, coords: { lat: item.latitude, lng: item.longitude }, address: item.address, openHours: item.open_hours, isVerified: item.is_verified, phone: item.phone, description: item.description }));
 }
 
 export async function loadCommunityAlerts(): Promise<CommunityAlert[]> {
   const client = requireCloud();
   const { data, error } = await client.from('community_alerts').select('*').eq('is_active', true).order('created_at', { ascending: false });
   if (error) throw error;
-  return (data || []).map((item) => ({ id: item.id, type: item.type, title: item.title, streetName: item.street_name, coords: { lat: item.latitude, lng: item.longitude }, description: item.description || '', createdAt: item.created_at, upvotes: item.upvotes || 0, isActive: item.is_active }));
+  return (data || []).filter((item) => !legacyExampleAlerts.has(item.title)).map((item) => ({ id: item.id, type: item.type, title: item.title, streetName: item.street_name, coords: { lat: item.latitude, lng: item.longitude }, description: item.description || '', createdAt: item.created_at, upvotes: item.upvotes || 0, isActive: item.is_active }));
 }
 
 export async function loadGuardianTips(): Promise<GuardianTip[]> {
   const client = requireCloud();
   const { data, error } = await client.from('guardian_tips').select('*').order('created_at', { ascending: false });
   if (error) throw error;
-  return (data || []).map((item) => ({ id: item.id, authorName: item.author_name || 'Usuária', authorLevel: '', streetName: item.street_name, coords: { lat: item.latitude, lng: item.longitude }, tags: Array.isArray(item.tags) ? item.tags : [], message: item.message, createdAt: item.created_at, thanksCount: item.thanks_count || 0, feltSafe: item.felt_safe, isUrgent: item.is_urgent || false }));
+  return (data || []).filter((item) => !legacyExampleTips.has(item.message)).map((item) => ({ id: item.id, authorName: item.author_name || 'Usuária', authorLevel: '', streetName: item.street_name, coords: { lat: item.latitude, lng: item.longitude }, tags: Array.isArray(item.tags) ? item.tags : [], message: item.message, createdAt: item.created_at, thanksCount: item.thanks_count || 0, feltSafe: item.felt_safe, isUrgent: item.is_urgent || false }));
 }
 
 export async function sendStreetReview(review: SafetyReviewInput, authorName = 'Usuária'): Promise<GuardianTip> {
@@ -61,6 +74,7 @@ export async function sendStreetReview(review: SafetyReviewInput, authorName = '
 export function subscribeToRealtimeAlerts(onNewAlert: (alert: CommunityAlert) => void) {
   const client = requireCloud();
   const channel = client.channel('community-alerts').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'community_alerts' }, ({ new: item }) => {
+    if (legacyExampleAlerts.has(item.title)) return;
     onNewAlert({ id: item.id, type: item.type, title: item.title, streetName: item.street_name, coords: { lat: item.latitude, lng: item.longitude }, description: item.description || '', createdAt: item.created_at, upvotes: item.upvotes || 0, isActive: item.is_active });
   }).subscribe();
   return () => { void client.removeChannel(channel); };
@@ -69,6 +83,7 @@ export function subscribeToRealtimeAlerts(onNewAlert: (alert: CommunityAlert) =>
 export function subscribeToRealtimeTips(onNewTip: (tip: GuardianTip) => void) {
   const client = requireCloud();
   const channel = client.channel('guardian-tips').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'guardian_tips' }, ({ new: item }) => {
+    if (legacyExampleTips.has(item.message)) return;
     onNewTip({ id: item.id, authorName: item.author_name || 'Usuária', authorLevel: '', streetName: item.street_name, coords: { lat: item.latitude, lng: item.longitude }, tags: Array.isArray(item.tags) ? item.tags : [], message: item.message, createdAt: item.created_at, thanksCount: item.thanks_count || 0, feltSafe: item.felt_safe, isUrgent: item.is_urgent || false });
   }).subscribe();
   return () => { void client.removeChannel(channel); };

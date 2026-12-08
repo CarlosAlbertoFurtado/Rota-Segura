@@ -92,6 +92,7 @@ export function App() {
   });
   const [communityStatus, setCommunityStatus] = useState<string | null>(isSupabaseConfigured ? null : 'Configure o Supabase para carregar e publicar relatos compartilhados.');
   const [routeError, setRouteError] = useState<string | null>(null);
+  const [isCalculatingRoutes, setIsCalculatingRoutes] = useState(false);
 
   // Estados de Modais
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
@@ -170,7 +171,9 @@ export function App() {
   useEffect(() => {
     let cancelled = false;
     async function updateRoutes() {
-      if (!origin || !destination) { setRoutes([]); setRouteError(null); return; }
+      if (!origin || !destination) { setRoutes([]); setRouteError(null); setIsCalculatingRoutes(false); return; }
+      setRoutes([]);
+      setIsCalculatingRoutes(true);
       setRouteError(null);
       try {
         const calculated = await calculateSafetyRoutes(origin, destination, safeHavens, alerts, tips);
@@ -181,6 +184,8 @@ export function App() {
         if (cancelled) return;
         setRoutes([]);
         setRouteError(error instanceof Error ? error.message : 'Não foi possível calcular uma rota pedestre.');
+      } finally {
+        if (!cancelled) setIsCalculatingRoutes(false);
       }
     }
     updateRoutes();
@@ -354,6 +359,8 @@ export function App() {
       <div className="flex-1 relative w-full h-full overflow-hidden">
         {communityStatus && <div role="status" className="absolute top-3 left-3 right-3 z-40 mx-auto max-w-md rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">{communityStatus}</div>}
         {routeError && <div role="alert" className="absolute bottom-3 left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">{routeError}</div>}
+        {isCalculatingRoutes && <div role="status" className="absolute bottom-3 left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-sky-200 bg-white px-3 py-2 text-center text-xs text-sky-900 shadow">Calculando caminhos pedestres e comparando os relatos próximos…</div>}
+        {!isCalculatingRoutes && !routeError && origin && destination && routes.length === 0 && <div role="status" className="absolute bottom-3 left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">O serviço não encontrou um caminho a pé entre esses pontos.</div>}
         <InteractiveMap
           routes={routes}
           selectedRouteId={selectedRouteId}
