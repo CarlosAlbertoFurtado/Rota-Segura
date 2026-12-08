@@ -110,7 +110,7 @@ export async function searchAddress(query: string): Promise<LocationPoint[]> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {
-    const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(`${query} Brasil`)}&lang=pt&limit=5`, { signal: controller.signal });
+    const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(`${query} Brasil`)}&limit=5`, { signal: controller.signal });
     if (!response.ok) throw new Error(`A busca de endereços respondeu ${response.status}.`);
     const data = await response.json() as PhotonResponse;
     return (data.features || []).flatMap((feature, idx) => {
