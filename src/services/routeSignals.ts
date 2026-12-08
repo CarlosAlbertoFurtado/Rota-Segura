@@ -25,7 +25,10 @@ export function getRouteTimeBand(date: Date): RouteTimeBand {
 // Cells are about 200 m across in latitude. Exact coordinates and GPS samples
 // are never sent to this feature.
 export function getRouteSegmentKeys(route: RouteOption): string[] {
-  const coordinates = route.coordinates;
+  return getRouteSegmentKeysFromCoordinates(route.coordinates);
+}
+
+export function getRouteSegmentKeysFromCoordinates(coordinates: [number, number][]): string[] {
   if (!coordinates.length) return [];
   const stride = Math.max(1, Math.ceil(coordinates.length / 180));
   const sampled = coordinates.filter((_, index) => index % stride === 0);

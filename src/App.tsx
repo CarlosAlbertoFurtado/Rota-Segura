@@ -193,7 +193,7 @@ export function App() {
       setIsCalculatingRoutes(true);
       setRouteError(null);
       try {
-        const calculated = await calculateSafetyRoutes(origin, destination, safeHavens, alerts, tips);
+        const calculated = await calculateSafetyRoutes(origin, destination, safeHavens, alerts, tips, routeSignals, getRouteTimeBand(new Date()));
         if (cancelled) return;
         setRoutes(calculated);
         setSelectedRouteId(calculated[0]?.id || '');
@@ -207,7 +207,7 @@ export function App() {
     }
     updateRoutes();
     return () => { cancelled = true; };
-  }, [origin, destination, safeHavens, alerts, tips]);
+  }, [origin, destination, safeHavens, alerts, tips, routeSignals]);
 
   const handleSwapLocations = () => {
     if (origin && destination) { setOrigin(destination); setDestination(origin); }

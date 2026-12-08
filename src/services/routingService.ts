@@ -1,4 +1,5 @@
 import type { RouteOption, LocationPoint, SafeHaven, CommunityAlert, GuardianTip, Coordinates } from '../types';
+import { getRouteSegmentKeysFromCoordinates, type RouteSegmentSignal, type RouteTimeBand } from './routeSignals';
 
 export function calculateDistanceKm(c1: Coordinates, c2: Coordinates): number {
   const R = 6371;
@@ -42,7 +43,9 @@ export async function calculateSafetyRoutes(
   destination: LocationPoint,
   safeHavens: SafeHaven[],
   alerts: CommunityAlert[],
-  tips: GuardianTip[] = []
+  tips: GuardianTip[] = [],
+  routeSignals: RouteSegmentSignal[] = [],
+  timeBand: RouteTimeBand = 'night'
 ): Promise<RouteOption[]> {
   const candidates = await fetchWalkingRoutes(origin.coords, destination.coords);
   const now = Date.now();
@@ -63,9 +66,16 @@ export async function calculateSafetyRoutes(
       const sentiment = tip.feltSafe === false || tip.isUrgent || negativeTag ? -2 : tip.feltSafe === true || positiveTag ? 1 : 0;
       return sum + sentiment * freshness(tip.createdAt);
     }, 0);
-    const communityScore = -alertRisk + tipEvidence;
+    const candidateSegmentKeys = new Set(getRouteSegmentKeysFromCoordinates(candidate.coordinates));
+    const candidateSignals = routeSignals.filter(signal => signal.timeBand === timeBand && candidateSegmentKeys.has(signal.segmentKey));
+    const collectivePreference = candidateSignals.length
+      ? candidateSignals.reduce((sum, signal) => sum + signal.repeatCount / signal.tripCount, 0) / candidateSignals.length
+      : null;
+    // A modest ranking influence: the signal measures willingness to repeat, not verified safety.
+    const communityScore = -alertRisk + tipEvidence + (collectivePreference === null ? 0 : (collectivePreference - 0.5) * 4);
     const warnings = [...nearbyAlerts.map((a) => `${a.streetName}: ${a.title}`), ...nearbyTips.filter((t) => t.feltSafe === false || t.isUrgent || /sem luz|escuro|desert|breu|assed|seguid|suspeit|perigo|atencao/i.test(t.tags.join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g, ''))).map((t) => `${t.streetName}: ${t.message}`)];
-    return { candidate, nearbyAlerts, nearbyHavens, nearbyTips, communityScore, warnings };
+    if (collectivePreference !== null && collectivePreference < 0.35) warnings.push('Baixa preferência relatada em trechos com amostra coletiva; isso não comprova risco.');
+    return { candidate, nearbyAlerts, nearbyHavens, nearbyTips, communityScore, warnings, candidateSignals, collectivePreference };
   });
 
   // Compare only routes the walking router actually returned. No score is inferred when the community has no evidence.
@@ -77,13 +87,14 @@ export async function calculateSafetyRoutes(
 
   return evaluated.map((item, index) => {
     const tier = index === 0 ? 'safest' : item === fastestRemaining ? 'fastest' : 'balanced';
-    const routeName = tier === 'safest' ? 'Menos sinais de risco reportados' : tier === 'fastest' ? 'Mais rápida' : 'Alternativa';
+    const routeName = tier === 'safest' ? item.collectivePreference === null ? 'Menos sinais de risco reportados' : 'Maior preferência relatada' : tier === 'fastest' ? 'Mais rápida' : 'Alternativa';
     const evidenceCount = item.nearbyAlerts.length + item.nearbyTips.length;
+    const collectiveDescription = item.collectivePreference === null ? '' : `${item.candidateSignals.length} trecho(s) com amostra coletiva; ${Math.round(item.collectivePreference * 100)}% fariam novamente (preferência, não garantia de segurança).`;
     return {
       id: `route-${index}`,
       tier,
       title: routeName,
-      subtitle: evidenceCount ? `${item.nearbyAlerts.length} alerta(s), ${item.nearbyTips.length} relato(s) próximos` : 'Sem relatos da comunidade próximos; segurança não verificada',
+      subtitle: [evidenceCount ? `${item.nearbyAlerts.length} alerta(s), ${item.nearbyTips.length} relato(s) próximos` : 'Sem relatos próximos; segurança não verificada', collectiveDescription].filter(Boolean).join(' · '),
       distanceKm: Number(item.candidate.distanceKm.toFixed(1)),
       durationMinutes: item.candidate.durationMinutes,
       safetyScore: Math.round(item.communityScore),
@@ -93,7 +104,7 @@ export async function calculateSafetyRoutes(
       alertsCount: item.nearbyAlerts.length + item.nearbyTips.filter((t) => t.feltSafe === false || t.isUrgent).length,
       coordinates: item.candidate.coordinates,
       color: tier === 'safest' ? '#0D9488' : tier === 'balanced' ? '#F59E0B' : '#E11D48',
-      summaryHighlights: evidenceCount ? [`${item.nearbyAlerts.length} alerta(s) e ${item.nearbyTips.length} relato(s) da comunidade`] : ['Nenhum relato próximo; isso não confirma que a via seja segura'],
+      summaryHighlights: [...(evidenceCount ? [`${item.nearbyAlerts.length} alerta(s) e ${item.nearbyTips.length} relato(s) da comunidade`] : ['Nenhum relato próximo; isso não confirma que a via seja segura']), ...(collectiveDescription ? [collectiveDescription] : [])],
       warnings: item.warnings
     };
   });

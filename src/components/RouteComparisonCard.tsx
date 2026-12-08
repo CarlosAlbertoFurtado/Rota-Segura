@@ -40,7 +40,7 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
       >
         {routes.map((route) => {
           const isSelected = route.id === selectedRouteId;
-          const label = route.tier === 'safest' ? 'Menos alertas' : route.tier === 'balanced' ? 'Alternativa' : 'Mais rápida';
+          const label = route.tier === 'safest' ? 'Melhor sinal' : route.tier === 'balanced' ? 'Alternativa' : 'Mais rápida';
 
           return (
             <button
