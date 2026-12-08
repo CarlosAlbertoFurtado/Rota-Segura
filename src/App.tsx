@@ -14,6 +14,7 @@ import { LiveMonitorView } from './components/LiveMonitorView';
 import { SecurityMonitorModal } from './components/SecurityMonitorModal';
 import { CommunityWelcomeDrawer } from './components/CommunityWelcomeDrawer';
 import { LandingPage } from './components/LandingPage';
+import { RouteFeedbackModal } from './components/RouteFeedbackModal';
 
 import type {
   LocationPoint,
@@ -27,6 +28,7 @@ import type {
 } from './types';
 
 import { calculateSafetyRoutes } from './services/routingService';
+import { getRouteTimeBand, loadRouteSegmentSignals, submitRouteSignal, type RouteSegmentSignal, type RouteTimeBand } from './services/routeSignals';
 import { isSupabaseConfigured } from './services/supabase';
 import {
   loadCommunityAlerts,
@@ -47,6 +49,11 @@ export function App() {
   const [routes, setRoutes] = useState<RouteOption[]>([]);
   const [selectedRouteId, setSelectedRouteId] = useState<string>('route-safest');
   const [isNavigating, setIsNavigating] = useState<boolean>(false);
+  const [isRouteFeedbackOpen, setIsRouteFeedbackOpen] = useState(false);
+  const [tripRoute, setTripRoute] = useState<RouteOption | null>(null);
+  const [tripTimeBand, setTripTimeBand] = useState<RouteTimeBand>('night');
+  const [routeSignals, setRouteSignals] = useState<RouteSegmentSignal[]>([]);
+  const [routeSignalStatus, setRouteSignalStatus] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<Coordinates | null>(null);
   const [isLocatingGps, setIsLocatingGps] = useState<boolean>(false);
   const [gpsError, setGpsError] = useState<string | null>(null);
@@ -165,6 +172,16 @@ export function App() {
       unsubAlerts();
       unsubTips();
     };
+  }, []);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) {
+      setRouteSignalStatus('Mapa coletivo aguardando conexão com Supabase.');
+      return;
+    }
+    loadRouteSegmentSignals()
+      .then(setRouteSignals)
+      .catch(() => setRouteSignalStatus('Mapa coletivo indisponível. Aplique a seção 9 do supabase_schema.sql para ativá-lo.'));
   }, []);
 
   // 2. Recalcular rotas sempre que origem, destino, alertas ou dicas mudarem
@@ -361,12 +378,15 @@ export function App() {
         {routeError && <div role="alert" className="absolute bottom-3 left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">{routeError}</div>}
         {isCalculatingRoutes && <div role="status" className="absolute bottom-3 left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-sky-200 bg-white px-3 py-2 text-center text-xs text-sky-900 shadow">Calculando caminhos pedestres e comparando os relatos próximos…</div>}
         {!isCalculatingRoutes && !routeError && origin && destination && routes.length === 0 && <div role="status" className="absolute bottom-3 left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950">O serviço não encontrou um caminho a pé entre esses pontos.</div>}
+        {routeSignalStatus && <div role="status" className="absolute top-[4.5rem] left-3 right-3 z-30 mx-auto max-w-md rounded-xl border border-sky-200 bg-white/95 px-3 py-2 text-[11px] text-sky-900 shadow">{routeSignalStatus}</div>}
         <InteractiveMap
           routes={routes}
           selectedRouteId={selectedRouteId}
           onSelectRoute={setSelectedRouteId}
           safeHavens={safeHavens}
           alerts={alerts}
+          routeSignals={routeSignals}
+          routeTimeBand={getRouteTimeBand(new Date())}
           originCoords={origin?.coords}
           destinationCoords={destination?.coords}
           userLocation={userLocation}
@@ -393,7 +413,7 @@ export function App() {
             onSimulateStep={handleSimulateStep}
             onFinishNavigation={() => {
               setIsNavigating(false);
-              setIsReviewModalOpen(true);
+              setIsRouteFeedbackOpen(true);
             }}
             onOpenShareModal={() => setIsShareModalOpen(true)}
           />
@@ -439,8 +459,15 @@ export function App() {
               onOpenShareModal={() => setIsShareModalOpen(true)}
               onOpenReviewModal={() => setIsReviewModalOpen(true)}
               onOpenFeedModal={() => setIsFeedModalOpen(true)}
-              onStartNavigation={() => setIsNavigating(true)}
+              onStartNavigation={() => {
+                if (!selectedRoute) return;
+                setTripRoute(selectedRoute);
+                setTripTimeBand(getRouteTimeBand(new Date()));
+                setIsNavigating(true);
+              }}
               tipsCount={tips.length}
+              routeSignals={routeSignals}
+              routeTimeBand={getRouteTimeBand(new Date())}
             />
           </div>
         )}
@@ -465,6 +492,23 @@ export function App() {
         reportCoords={draftReportCoords || userLocation || origin?.coords}
         onSubmitReview={handleSubmitReview}
       />
+
+      {tripRoute && <RouteFeedbackModal
+        isOpen={isRouteFeedbackOpen}
+        route={tripRoute}
+        timeBand={tripTimeBand}
+        onClose={() => setIsRouteFeedbackOpen(false)}
+        onSkip={() => setIsRouteFeedbackOpen(false)}
+        onSubmit={async (wouldRepeat) => {
+          await submitRouteSignal(tripRoute, tripTimeBand, wouldRepeat);
+          try {
+            setRouteSignals(await loadRouteSegmentSignals());
+            setRouteSignalStatus(null);
+          } catch {
+            setRouteSignalStatus('Sua resposta foi salva; os sinais coletivos só aparecem após 20 trajetos por trecho e faixa horária.');
+          }
+        }}
+      />}
 
       {selectedRoute && origin && destination && <ShareTripModal
         isOpen={isShareModalOpen}

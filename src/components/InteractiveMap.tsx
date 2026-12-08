@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Polyline, Marker, Popup, useMap, useMapEvents 
 import L from 'leaflet';
 import { Plus, Minus, LocateFixed, PlusCircle } from 'lucide-react';
 import type { RouteOption, SafeHaven, CommunityAlert, Coordinates } from '../types';
+import { getSegmentKey, type RouteSegmentSignal, type RouteTimeBand } from '../services/routeSignals';
 
 interface InteractiveMapProps {
   routes: RouteOption[];
@@ -10,6 +11,8 @@ interface InteractiveMapProps {
   onSelectRoute: (routeId: string) => void;
   safeHavens: SafeHaven[];
   alerts: CommunityAlert[];
+  routeSignals?: RouteSegmentSignal[];
+  routeTimeBand?: RouteTimeBand;
   originCoords?: Coordinates;
   destinationCoords?: Coordinates;
   userLocation?: Coordinates | null;
@@ -204,6 +207,8 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   onSelectRoute,
   safeHavens,
   alerts,
+  routeSignals = [],
+  routeTimeBand = 'night',
   originCoords,
   destinationCoords,
   userLocation,
@@ -214,6 +219,27 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
   const centerLat = userLocation ? userLocation.lat : originCoords ? originCoords.lat : -23.5583;
   const centerLng = userLocation ? userLocation.lng : originCoords ? originCoords.lng : -46.6601;
+  const signalsBySegment = new Map(routeSignals.filter(signal => signal.timeBand === routeTimeBand).map(signal => [signal.segmentKey, signal]));
+  const collectiveLines: Array<{ key: string; positions: [number, number][]; signal: RouteSegmentSignal }> = [];
+  if (selectedRoute) {
+    let current: typeof collectiveLines[number] | null = null;
+    for (const [lat, lng] of selectedRoute.coordinates) {
+      const key = getSegmentKey(lat, lng);
+      const signal = signalsBySegment.get(key);
+      if (!signal) {
+        if (current && current.positions.length > 1) collectiveLines.push(current);
+        current = null;
+        continue;
+      }
+      if (!current || current.key !== key) {
+        if (current && current.positions.length > 1) collectiveLines.push(current);
+        current = { key, positions: [[lat, lng]], signal };
+      } else {
+        current.positions.push([lat, lng]);
+      }
+    }
+    if (current && current.positions.length > 1) collectiveLines.push(current);
+  }
 
   return (
     <div className="w-full h-full relative z-0 overflow-hidden bg-slate-100">
@@ -293,6 +319,15 @@ export const InteractiveMap: React.FC<InteractiveMapProps> = ({
                 opacity: 1
               }}
             />
+            {collectiveLines.map(({ key, positions, signal }) => {
+              const ratio = signal.repeatCount / signal.tripCount;
+              return <Polyline key={`collective-${key}`} positions={positions} pathOptions={{
+                color: ratio >= 0.7 ? '#0f766e' : ratio >= 0.45 ? '#d97706' : '#be123c',
+                weight: 5 + Math.min(3, Math.floor(signal.tripCount / 20)),
+                opacity: 0.95,
+                dashArray: ratio < 0.5 ? '5, 7' : undefined
+              }} />;
+            })}
           </>
         )}
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShieldCheck, Navigation, Share2, MessageSquare, ChevronRight, Users, HeartHandshake } from 'lucide-react';
 import type { RouteOption } from '../types';
+import { getRouteSegmentKeys, type RouteSegmentSignal, type RouteTimeBand } from '../services/routeSignals';
 
 interface RouteComparisonCardProps {
   routes: RouteOption[];
@@ -11,6 +12,8 @@ interface RouteComparisonCardProps {
   onOpenFeedModal: () => void;
   onStartNavigation: () => void;
   tipsCount: number;
+  routeSignals?: RouteSegmentSignal[];
+  routeTimeBand?: RouteTimeBand;
 }
 
 export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
@@ -21,9 +24,12 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
   onOpenReviewModal,
   onOpenFeedModal,
   onStartNavigation,
-  tipsCount
+  tipsCount,
+  routeSignals = [],
+  routeTimeBand = 'night'
 }) => {
   const selectedRoute = routes.find(r => r.id === selectedRouteId) || routes[0];
+  const selectedSignal = selectedRoute && routeSignals.filter(signal => signal.timeBand === routeTimeBand && getRouteSegmentKeys(selectedRoute).includes(signal.segmentKey));
 
   return (
     <div className="bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl p-3.5 shadow-xl shadow-slate-200/50 relative z-10 space-y-2.5 text-slate-800">
@@ -87,6 +93,12 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
               <HeartHandshake className="w-3 h-3 text-teal-700" />
               <span>Avisar algo</span>
             </button>
+          </div>
+
+          <div className="rounded-xl border border-teal-100 bg-teal-50/70 px-2.5 py-1.5 text-[10px] leading-relaxed text-teal-900">
+            {selectedSignal && selectedSignal.length > 0
+              ? `Preferência coletiva (${routeTimeBand === 'night' || routeTimeBand === 'evening' ? 'noite' : routeTimeBand === 'morning' ? 'manhã' : 'tarde'}): ${selectedSignal.length} trecho(s) com amostra; em média, ${Math.round(100 * selectedSignal.reduce((sum, signal) => sum + signal.repeatCount / signal.tripCount, 0) / selectedSignal.length)}% das respostas fariam novamente.`
+              : 'Ainda sem amostra coletiva suficiente neste horário. A linha colorida indica preferência relatada, não segurança comprovada.'}
           </div>
 
           {/* 3. Botão Principal Único */}

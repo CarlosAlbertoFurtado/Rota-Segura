@@ -127,3 +127,53 @@ DO $$ BEGIN
     ALTER PUBLICATION supabase_realtime ADD TABLE public.guardian_tips;
   END IF;
 END $$;
+
+-- 9. Sinais coletivos voluntários de preferência por trecho (não são um selo de segurança).
+-- Armazena apenas células aproximadas (~200 m), faixa horária e resposta Sim/Não;
+-- não recebe coordenadas GPS, identidade, origem, destino ou histórico de posição.
+CREATE TABLE IF NOT EXISTS public.route_segment_feedback (
+  vote_id UUID NOT NULL,
+  segment_key TEXT NOT NULL CHECK (segment_key ~ '^-?[0-9]{1,5}:-?[0-9]{1,5}$'),
+  time_band TEXT NOT NULL CHECK (time_band IN ('morning', 'afternoon', 'evening', 'night')),
+  would_repeat BOOLEAN NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (vote_id, segment_key)
+);
+ALTER TABLE public.route_segment_feedback ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.route_segment_feedback FROM PUBLIC, anon, authenticated;
+CREATE INDEX IF NOT EXISTS idx_route_segment_feedback_recent
+  ON public.route_segment_feedback (time_band, segment_key, created_at);
+
+CREATE OR REPLACE FUNCTION public.submit_route_segment_feedback(
+  p_vote_id UUID, p_segment_keys TEXT[], p_time_band TEXT, p_would_repeat BOOLEAN
+) RETURNS VOID LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
+BEGIN
+  IF p_vote_id IS NULL OR p_would_repeat IS NULL
+     OR p_time_band IS NULL OR p_time_band NOT IN ('morning', 'afternoon', 'evening', 'night')
+     OR p_segment_keys IS NULL OR cardinality(p_segment_keys) < 1 OR cardinality(p_segment_keys) > 200
+     OR EXISTS (SELECT 1 FROM unnest(p_segment_keys) AS k WHERE k !~ '^-?[0-9]{1,5}:-?[0-9]{1,5}$') THEN
+    RAISE EXCEPTION 'Invalid route feedback';
+  END IF;
+
+  DELETE FROM public.route_segment_feedback WHERE created_at < now() - interval '90 days';
+  INSERT INTO public.route_segment_feedback (vote_id, segment_key, time_band, would_repeat)
+  SELECT p_vote_id, segment_key, p_time_band, p_would_repeat
+  FROM (SELECT DISTINCT unnest(p_segment_keys) AS segment_key) AS segments
+  ON CONFLICT (vote_id, segment_key) DO NOTHING;
+END;
+$$;
+REVOKE ALL ON FUNCTION public.submit_route_segment_feedback(UUID, TEXT[], TEXT, BOOLEAN) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.submit_route_segment_feedback(UUID, TEXT[], TEXT, BOOLEAN) TO anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.get_route_segment_signals()
+RETURNS TABLE (segment_key TEXT, time_band TEXT, trip_count BIGINT, repeat_count BIGINT)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public, pg_temp AS $$
+  SELECT f.segment_key, f.time_band, count(DISTINCT f.vote_id),
+         count(DISTINCT f.vote_id) FILTER (WHERE f.would_repeat)
+  FROM public.route_segment_feedback AS f
+  WHERE f.created_at >= now() - interval '90 days'
+  GROUP BY f.segment_key, f.time_band
+  HAVING count(DISTINCT f.vote_id) >= 20;
+$$;
+REVOKE ALL ON FUNCTION public.get_route_segment_signals() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_route_segment_signals() TO anon, authenticated;
