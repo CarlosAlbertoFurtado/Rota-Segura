@@ -70,9 +70,13 @@ export async function calculateSafetyRoutes(
 
   // Compare only routes the walking router actually returned. No score is inferred when the community has no evidence.
   evaluated.sort((a, b) => b.communityScore - a.communityScore || a.candidate.durationMinutes - b.candidate.durationMinutes);
-  const quickest = new Set([...evaluated].sort((a, b) => a.candidate.durationMinutes - b.candidate.durationMinutes).slice(0, Math.ceil(evaluated.length / 2)));
+  const remaining = evaluated.slice(1);
+  const fastestRemaining = remaining.length > 0
+    ? [...remaining].sort((a, b) => a.candidate.durationMinutes - b.candidate.durationMinutes)[0]
+    : null;
+
   return evaluated.map((item, index) => {
-    const tier = index === 0 ? 'safest' : quickest.has(item) ? 'fastest' : 'balanced';
+    const tier = index === 0 ? 'safest' : item === fastestRemaining ? 'fastest' : 'balanced';
     const routeName = tier === 'safest' ? 'Menos sinais de risco reportados' : tier === 'fastest' ? 'Mais rápida' : 'Alternativa';
     const evidenceCount = item.nearbyAlerts.length + item.nearbyTips.length;
     return {

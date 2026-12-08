@@ -28,7 +28,10 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
   return (
     <div className="bg-white/95 backdrop-blur-xl border border-slate-200/90 rounded-3xl p-3.5 shadow-xl shadow-slate-200/50 relative z-10 space-y-2.5 text-slate-800">
       {/* 1. Seletor de Rotas Limpo e Minimalista */}
-      <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100/90 rounded-2xl">
+      <div
+        className={`grid gap-1.5 p-1 bg-slate-100/90 rounded-2xl ${routes.length === 1 ? 'grid-cols-1' : routes.length === 2 ? 'grid-cols-2' : 'grid-cols-3'
+          }`}
+      >
         {routes.map((route) => {
           const isSelected = route.id === selectedRouteId;
           const label = route.tier === 'safest' ? 'Menos alertas' : route.tier === 'balanced' ? 'Alternativa' : 'Mais rápida';
@@ -37,11 +40,10 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
             <button
               key={route.id}
               onClick={() => onSelectRoute(route.id)}
-              className={`py-2 px-1 rounded-xl text-center transition-all ${
-                isSelected
+              className={`py-2 px-1 rounded-xl text-center transition-all ${isSelected
                   ? 'bg-white text-slate-900 shadow-sm font-bold'
                   : 'text-slate-600 hover:text-slate-900 font-medium'
-              }`}
+                }`}
             >
               <p className="text-xs">{label}</p>
               <p className="text-[11px] text-slate-500 font-semibold">{route.durationMinutes} min</p>
