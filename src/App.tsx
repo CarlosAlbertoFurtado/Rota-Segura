@@ -203,9 +203,12 @@ export function App() {
       setRouteSignalStatus('Mapa coletivo aguardando conexão com Supabase.');
       return;
     }
-    loadRouteSegmentSignals()
-      .then(setRouteSignals)
+    const refreshSignals = () => loadRouteSegmentSignals()
+      .then((signals) => { setRouteSignals(signals); setRouteSignalStatus(null); })
       .catch(() => setRouteSignalStatus('Mapa coletivo indisponível. Aplique a seção 9 do supabase_schema.sql para ativá-lo.'));
+    void refreshSignals();
+    const refreshTimer = window.setInterval(() => void refreshSignals(), 60000);
+    return () => window.clearInterval(refreshTimer);
   }, []);
 
   // 2. Recalcular rotas sempre que origem, destino, alertas ou dicas mudarem
@@ -525,7 +528,6 @@ export function App() {
               routes={routes}
               selectedRouteId={selectedRouteId}
               onSelectRoute={setSelectedRouteId}
-              onOpenShareModal={() => setIsShareModalOpen(true)}
               onOpenReviewModal={() => setIsReviewModalOpen(true)}
               onOpenFeedModal={() => setIsFeedModalOpen(true)}
               onStartNavigation={() => {

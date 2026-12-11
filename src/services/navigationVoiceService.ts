@@ -3,6 +3,8 @@ import { calculateDistanceKm } from './routingService';
 
 export interface LiveGuidance {
   instruction: string;
+  voiceInstruction?: string;
+  voiceKey?: string;
   safeHavenNotice?: string;
   distanceToDestinationMeters: number;
   isArrived: boolean;
@@ -11,8 +13,7 @@ export interface LiveGuidance {
 
 class NavigationVoiceService {
   private isVoiceEnabled = true;
-  private lastSpokenText = '';
-  private lastSpokenTime = 0;
+  private lastSpokenKey = '';
 
   setVoiceEnabled(enabled: boolean) {
     this.isVoiceEnabled = enabled;
@@ -25,32 +26,38 @@ class NavigationVoiceService {
     return this.isVoiceEnabled;
   }
 
+  resetGuidance() {
+    this.lastSpokenKey = '';
+  }
+
   /**
    * Sintetiza e fala o texto em voz alta em Português
    */
-  speak(text: string, force = false) {
+  speak(text: string, force = false, dedupeKey = text) {
     if (!this.isVoiceEnabled) return;
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 
-    const now = Date.now();
-    // Evita repetir a mesma frase em menos de 8 segundos a menos que forçado
-    if (!force && text === this.lastSpokenText && now - this.lastSpokenTime < 8000) {
-      return;
-    }
+    if (!force && dedupeKey === this.lastSpokenKey) return;
 
     try {
-      window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'pt-BR';
-      utterance.rate = 1.0;
-      utterance.pitch = 1.05;
-      utterance.volume = 1.0;
+      const voices = window.speechSynthesis.getVoices();
+      const brazilianVoices = voices.filter(voice => /^pt[-_]BR$/i.test(voice.lang));
+      utterance.voice = brazilianVoices.find(voice => /natural|online|google|francisca|luciana/i.test(voice.name)) || brazilianVoices[0] || null;
+      utterance.rate = 0.92;
+      utterance.pitch = 1.0;
+      utterance.volume = 0.9;
+      utterance.onerror = () => {
+        if (this.lastSpokenKey === dedupeKey) this.lastSpokenKey = '';
+      };
 
-      this.lastSpokenText = text;
-      this.lastSpokenTime = now;
+      this.lastSpokenKey = dedupeKey;
 
       window.speechSynthesis.speak(utterance);
+      if (window.speechSynthesis.paused) window.speechSynthesis.resume();
     } catch (err) {
+      this.lastSpokenKey = '';
       console.warn('Sintetizador de voz indisponivel:', err);
     }
   }
@@ -115,7 +122,9 @@ class NavigationVoiceService {
 
     if (isArrived) {
       return {
-        instruction: `Você chegou ao destino: ${destination.name}.`,
+        instruction: `Chegamos ao destino: ${destination.name}. Você pode encerrar a caminhada quando quiser.`,
+        voiceInstruction: `Chegamos ao destino: ${destination.name}. Você pode encerrar a caminhada quando quiser.`,
+        voiceKey: `arrived:${route.id}`,
         distanceToDestinationMeters: distanceMeters,
         isArrived: true,
         isOffRoute: false
@@ -132,16 +141,33 @@ class NavigationVoiceService {
       safeHavenNotice = 'Não há ponto de apoio cadastrado a até 250 m. Horários e funcionamento podem mudar.';
     }
 
-    const nextStep = route.instructions?.find(step => step.routeIndex > nearestIndex + 2);
+    const nextStep = route.instructions?.find(step => step.routeIndex >= nearestIndex - 1);
     let instruction = 'Siga pelo traçado destacado no mapa.';
-    if (isOffRoute) instruction = 'Você parece estar fora do trajeto calculado. Pare em um local seguro e toque em Recalcular rota.';
+    let voiceInstruction: string | undefined;
+    let voiceKey: string | undefined;
+    if (isOffRoute) {
+      instruction = 'Sua localização parece fora do trajeto calculado. Se puder, pare em um local seguro e recalcule a rota.';
+      voiceInstruction = instruction;
+      voiceKey = `off-route:${route.id}`;
+    }
     else if (nextStep) {
       const distanceToStep = calculateDistanceKm(userCoords, nextStep.coordinate) * 1000;
       instruction = distanceToStep < 45 ? nextStep.instruction : `Continue pelo traçado. Em cerca de ${Math.round(distanceToStep)} metros, ${nextStep.instruction.charAt(0).toLowerCase()}${nextStep.instruction.slice(1)}`;
+      if (distanceToStep <= 180) {
+        const cue = nextStep.instruction.replace(/[.!?]+$/, '');
+        voiceInstruction = distanceToStep < 45 ? `Com calma, ${cue.charAt(0).toLowerCase()}${cue.slice(1)}.` : `Vamos com calma: daqui a aproximadamente ${Math.round(distanceToStep / 10) * 10} metros, ${cue.charAt(0).toLowerCase()}${cue.slice(1)}.`;
+        voiceKey = `${route.id}:${nextStep.routeIndex}:${nextStep.coordinate.lat.toFixed(5)}:${nextStep.coordinate.lng.toFixed(5)}:${cue}`;
+      }
+    }
+    if (!voiceInstruction && nearestIndex <= 2) {
+      voiceInstruction = 'Vamos com calma. Siga o caminho destacado; eu aviso antes das próximas conversões.';
+      voiceKey = `start:${route.id}`;
     }
 
     return {
       instruction,
+      voiceInstruction,
+      voiceKey,
       safeHavenNotice,
       distanceToDestinationMeters: distanceMeters,
       isArrived: false,

@@ -29,10 +29,14 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
 
   // Contador de tempo de caminhada ao vivo
   useEffect(() => {
+    navigationVoiceService.resetGuidance();
     const timer = setInterval(() => {
       setNow(Date.now());
     }, 1000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      navigationVoiceService.stop();
+    };
   }, []);
 
   // Formata minutos e segundos
@@ -63,10 +67,10 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
       navigationVoiceService.stop();
       return;
     }
-    if (isVoiceActive && !gpsIsStale && guidance.instruction) {
-      navigationVoiceService.speak(guidance.instruction);
+    if (isVoiceActive && !gpsIsStale && guidance.voiceInstruction && guidance.voiceKey) {
+      navigationVoiceService.speak(guidance.voiceInstruction, false, guidance.voiceKey);
     }
-  }, [guidance.instruction, isVoiceActive, gpsIsStale]);
+  }, [guidance.voiceInstruction, guidance.voiceKey, isVoiceActive, gpsIsStale]);
 
   const toggleVoice = () => {
     const nextState = !isVoiceActive;

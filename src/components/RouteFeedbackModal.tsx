@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CheckCircle2, X } from 'lucide-react';
 import type { RouteOption } from '../types';
-import type { RouteTimeBand } from '../services/routeSignals';
+import { getRouteSegmentKeys, type RouteTimeBand } from '../services/routeSignals';
 
 interface RouteFeedbackModalProps {
   isOpen: boolean;
@@ -13,6 +13,7 @@ interface RouteFeedbackModalProps {
 }
 
 export const RouteFeedbackModal: React.FC<RouteFeedbackModalProps> = ({ isOpen, route, timeBand, onClose, onSubmit, onSkip }) => {
+  const canShareRouteSegments = getRouteSegmentKeys(route).length > 0;
   const [choice, setChoice] = useState<boolean | null>(null);
   const [consent, setConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -29,7 +30,7 @@ export const RouteFeedbackModal: React.FC<RouteFeedbackModalProps> = ({ isOpen, 
   };
 
   const submit = async () => {
-    if (choice === null || !consent) return;
+    if (choice === null || !consent || !canShareRouteSegments) return;
     setIsSubmitting(true);
     setError(null);
     try {
@@ -72,10 +73,11 @@ export const RouteFeedbackModal: React.FC<RouteFeedbackModalProps> = ({ isOpen, 
               <span>Concordo em compartilhar esta resposta e células aproximadas (cerca de 200 m) da rota escolhida, para mostrar tendências coletivas. Não serão enviados meu GPS ao vivo, origem, destino ou identidade. O mapa só exibe trechos com pelo menos 20 respostas recentes. Posso pular.</span>
             </label>
             <p className="text-[11px] leading-relaxed text-slate-500">Esse sinal representa preferência relatada por usuárias; não comprova segurança nem substitui relatos locais. Só enviamos células aproximadas do meio da rota (as pontas são omitidas). A contagem considera 90 dias; registros antigos são apagados na próxima contribuição.</p>
+            {!canShareRouteSegments && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900">Este trajeto é curto demais para compartilhar trechos internos sem aproximar origem ou destino. Você ainda pode enviar um relato pelo mural.</p>}
             {error && <p role="alert" className="rounded-xl bg-rose-50 p-2 text-xs text-rose-800">{error}</p>}
             <div className="flex gap-2">
               <button onClick={() => { setChoice(null); setConsent(false); setError(null); onSkip(); }} className="flex-1 rounded-full border border-slate-200 py-3 text-sm font-bold text-slate-600">Pular</button>
-              <button onClick={() => void submit()} disabled={choice === null || !consent || isSubmitting} className="flex-1 rounded-full bg-[#041B2D] py-3 text-sm font-bold text-white disabled:opacity-40">{isSubmitting ? 'Enviando…' : 'Compartilhar resposta'}</button>
+              <button onClick={() => void submit()} disabled={choice === null || !consent || !canShareRouteSegments || isSubmitting} className="flex-1 rounded-full bg-[#041B2D] py-3 text-sm font-bold text-white disabled:opacity-40">{isSubmitting ? 'Enviando…' : 'Compartilhar resposta'}</button>
             </div>
           </>
         )}

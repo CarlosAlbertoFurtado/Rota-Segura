@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShieldCheck, Navigation, Share2, MessageSquare, ChevronRight, Users, HeartHandshake } from 'lucide-react';
+import { ShieldCheck, Navigation, MessageSquare, ChevronRight, Users, HeartHandshake } from 'lucide-react';
 import type { RouteOption } from '../types';
 import { getRouteSegmentKeys, type RouteSegmentSignal, type RouteTimeBand } from '../services/routeSignals';
 
@@ -7,7 +7,6 @@ interface RouteComparisonCardProps {
   routes: RouteOption[];
   selectedRouteId: string;
   onSelectRoute: (id: string) => void;
-  onOpenShareModal: () => void;
   onOpenReviewModal: () => void;
   onOpenFeedModal: () => void;
   onStartNavigation: () => void;
@@ -21,7 +20,6 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
   routes,
   selectedRouteId,
   onSelectRoute,
-  onOpenShareModal,
   onOpenReviewModal,
   onOpenFeedModal,
   onStartNavigation,
@@ -126,13 +124,7 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
               <ChevronRight className="w-3 h-3 text-slate-400" />
             </button>
 
-            <button
-              onClick={onOpenShareModal}
-              className="text-slate-600 hover:text-slate-900 font-medium flex items-center gap-1.5 transition py-1"
-            >
-              <Share2 className="w-3.5 h-3.5 text-slate-400" />
-              <span>Compartilhar</span>
-            </button>
+            <span className="text-[10px] text-slate-500">Compartilhamento ao vivo disponível durante a navegação.</span>
           </div>
         </div>
       )}

@@ -37,8 +37,8 @@ export function getRouteSegmentKeysFromCoordinates(coordinates: [number, number]
 
   const keys = [...new Set(sampled.map(([lat, lng]) => getSegmentKey(lat, lng)))];
   // Do not publish the first or last cells, which are most likely to reveal a home or destination.
-  if (keys.length <= 4) return [];
-  return keys.slice(2, -2).slice(0, 200);
+  if (keys.length <= 2) return [];
+  return keys.slice(1, -1).slice(0, 200);
 }
 
 function requireSupabase() {

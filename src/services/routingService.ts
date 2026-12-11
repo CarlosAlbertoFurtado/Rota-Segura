@@ -28,6 +28,42 @@ function describeManeuver(type = '', modifier = '', roadName = '', exit?: number
   return roadName ? `Siga pela ${roadName}.` : 'Continue pelo trajeto destacado.';
 }
 
+export function resolveTurnModifier(
+  coordinates: [number, number][],
+  maneuverLocation: [number, number],
+  reportedModifier = ''
+): string {
+  if (coordinates.length < 3 || !['left', 'right', 'slight left', 'slight right', 'sharp left', 'sharp right'].includes(reportedModifier)) return reportedModifier;
+  const [targetLng, targetLat] = maneuverLocation;
+  let nearestIndex = 0;
+  let nearestDistance = Infinity;
+  coordinates.forEach(([lat, lng], index) => {
+    const distance = calculateDistanceKm({ lat, lng }, { lat: targetLat, lng: targetLng });
+    if (distance < nearestDistance) { nearestDistance = distance; nearestIndex = index; }
+  });
+  if (nearestIndex === 0 || nearestIndex === coordinates.length - 1) return reportedModifier;
+
+  const [beforeIndex, afterIndex] = [Math.max(0, nearestIndex - 2), Math.min(coordinates.length - 1, nearestIndex + 2)];
+  const [beforeLat, beforeLng] = coordinates[beforeIndex];
+  const [pivotLat, pivotLng] = coordinates[nearestIndex];
+  const [afterLat, afterLng] = coordinates[afterIndex];
+  const scale = Math.cos(pivotLat * Math.PI / 180);
+  const incomingX = (pivotLng - beforeLng) * scale;
+  const incomingY = pivotLat - beforeLat;
+  const outgoingX = (afterLng - pivotLng) * scale;
+  const outgoingY = afterLat - pivotLat;
+  const cross = incomingX * outgoingY - incomingY * outgoingX;
+  const dot = incomingX * outgoingX + incomingY * outgoingY;
+  const angle = Math.atan2(cross, dot) * 180 / Math.PI;
+  if (Math.abs(angle) < 25 || Math.abs(angle) > 170) return reportedModifier;
+
+  const geometricDirection = angle > 0 ? 'left' : 'right';
+  const reportedDirection = reportedModifier.includes('left') ? 'left' : 'right';
+  if (geometricDirection === reportedDirection) return reportedModifier;
+  const intensity = Math.abs(angle) < 45 ? 'slight ' : Math.abs(angle) > 120 ? 'sharp ' : '';
+  return `${intensity}${geometricDirection}`;
+}
+
 async function fetchWalkingRoutes(origin: Coordinates, destination: Coordinates): Promise<Array<{ coordinates: [number, number][]; distanceKm: number; durationMinutes: number; instructions: RouteInstruction[] }>> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
@@ -51,7 +87,11 @@ async function fetchWalkingRoutes(origin: Coordinates, destination: Coordinates)
           const distance = calculateDistanceKm(coordinate, { lat: pointLat, lng: pointLng });
           if (distance < closestDistance) { closestDistance = distance; routeIndex = index; }
         });
-        return [{ instruction: describeManeuver(step.maneuver?.type, step.maneuver?.modifier, step.name, step.maneuver?.exit), coordinate, routeIndex, distanceMeters: Math.round(step.distance || 0) }];
+        const type = step.maneuver?.type || '';
+        const modifier = ['turn', 'end of road', 'fork'].includes(type)
+          ? resolveTurnModifier(coordinates, step.maneuver?.location as [number, number], step.maneuver?.modifier)
+          : step.maneuver?.modifier;
+        return [{ instruction: describeManeuver(type, modifier, step.name, step.maneuver?.exit), coordinate, routeIndex, distanceMeters: Math.round(step.distance || 0) }];
       });
       return [{ coordinates, distanceKm: route.distance / 1000, durationMinutes: Math.max(1, Math.round(route.duration / 60)), instructions }];
     });
