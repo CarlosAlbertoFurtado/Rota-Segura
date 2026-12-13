@@ -277,14 +277,19 @@ export function App() {
           return;
         }
         if (err.code === 1) {
-          setGpsError('Permissão de localização bloqueada. Toque no cadeado ao lado do endereço do site e ative a Localização.');
+          const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+          setGpsError(
+            isIOS
+              ? 'Localização bloqueada no iPhone. Toque no menu à esquerda do endereço → Ajustes do Site → Localização → Permitir (ou Ajustes → Privacidade → Serviços de Localização → Sites do Safari).'
+              : 'Permissão de localização bloqueada. Toque no cadeado ao lado do endereço do site e ative a Localização.'
+          );
         } else if (err.code === 3) {
           setGpsError('Tempo esgotado ao buscar o sinal de GPS. Tente novamente perto de uma janela ou área aberta.');
         } else {
           setGpsError('Não foi possível obter sua localização agora. Verifique se o GPS do celular está ligado.');
         }
       },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 }
     );
   };
 

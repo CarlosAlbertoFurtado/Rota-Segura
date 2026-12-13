@@ -188,12 +188,23 @@ interface PhotonResponse {
   }>;
 }
 
-export async function searchAddress(query: string): Promise<LocationPoint[]> {
+interface ArcGisGeocodeResponse {
+  candidates?: Array<{
+    address?: string;
+    location?: { x?: number; y?: number };
+    score?: number;
+  }>;
+}
+
+async function searchWithPhoton(cleanQuery: string): Promise<LocationPoint[]> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
+  const timeout = setTimeout(() => controller.abort(), 5000);
   try {
-    const response = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(`${query} Brasil`)}&limit=5`, { signal: controller.signal });
-    if (!response.ok) throw new Error(`A busca de endereços respondeu ${response.status}.`);
+    const response = await fetch(
+      `https://photon.komoot.io/api/?q=${encodeURIComponent(`${cleanQuery} Brasil`)}&limit=5`,
+      { signal: controller.signal }
+    );
+    if (!response.ok) return [];
     const data = await response.json() as PhotonResponse;
     return (data.features || []).flatMap((feature, idx) => {
       const [lng, lat] = feature.geometry?.coordinates || [];
@@ -204,10 +215,47 @@ export async function searchAddress(query: string): Promise<LocationPoint[]> {
       const address = [street, place.district, place.city, place.state, place.country].filter(Boolean).join(', ');
       return [{ id: `photon-${idx}-${Date.now()}`, name, address, coords: { lat: Number(lat), lng: Number(lng) } }];
     });
-  } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') throw new Error('A busca de endereços demorou demais. Tente novamente.');
-    throw new Error('Não foi possível consultar endereços agora. Verifique a conexão e tente novamente.');
+  } catch {
+    return [];
   } finally {
     clearTimeout(timeout);
   }
+}
+
+async function searchWithArcGis(cleanQuery: string): Promise<LocationPoint[]> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 7000);
+  try {
+    const url = `https://geocode.arcgis.com/arcgis/rest/services/World/GeocodeServer/findAddressCandidates?SingleLine=${encodeURIComponent(cleanQuery)}&countryCode=BRA&f=json&maxLocations=5`;
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) return [];
+    const data = await response.json() as ArcGisGeocodeResponse;
+    return (data.candidates || []).flatMap((item, idx) => {
+      const lat = item.location?.y;
+      const lng = item.location?.x;
+      if (!item.address || !Number.isFinite(lat) || !Number.isFinite(lng)) return [];
+      const name = item.address.split(',')[0].trim();
+      return [{ id: `arcgis-${idx}-${Date.now()}`, name, address: item.address, coords: { lat: Number(lat), lng: Number(lng) } }];
+    });
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+export async function searchAddress(query: string): Promise<LocationPoint[]> {
+  const cleanQuery = query.trim().replace(/\s+/g, ' ');
+  if (cleanQuery.length < 3) return [];
+
+  // 1. Tenta Photon (rápido para autocomplete)
+  const photonResults = await searchWithPhoton(cleanQuery);
+  if (photonResults.length > 0) return photonResults;
+
+  // 2. Fallback automático para ArcGIS (alta precisão para números de rua no Brasil)
+  const arcgisResults = await searchWithArcGis(cleanQuery);
+  if (arcgisResults.length > 0) return arcgisResults;
+
+  // 3. Retorna lista vazia sem quebrar se ambos não encontrarem o endereço
+  return [];
 }
