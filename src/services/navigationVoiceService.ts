@@ -14,6 +14,49 @@ export interface LiveGuidance {
 class NavigationVoiceService {
   private isVoiceEnabled = true;
   private lastSpokenKey = '';
+  private cachedVoice: SpeechSynthesisVoice | null = null;
+
+  constructor() {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      this.pickBestVoice();
+      window.speechSynthesis.addEventListener?.('voiceschanged', () => {
+        this.cachedVoice = null;
+        this.pickBestVoice();
+      });
+    }
+  }
+
+  /**
+   * Seleciona a voz brasileira mais natural, suave e acolhedora disponível no aparelho.
+   * No Chrome/Edge costuma escolher vozes Neurais/Google; no iOS prioriza vozes Enhanced/Premium.
+   */
+  private pickBestVoice(): SpeechSynthesisVoice | null {
+    if (this.cachedVoice) return this.cachedVoice;
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+
+    const voices = window.speechSynthesis.getVoices();
+    const ptBrVoices = voices.filter(v => /^pt[-_]BR$/i.test(v.lang));
+    const pool = ptBrVoices.length > 0 ? ptBrVoices : voices.filter(v => /^pt/i.test(v.lang));
+    if (pool.length === 0) return null;
+
+    const scoreVoice = (voice: SpeechSynthesisVoice): number => {
+      const name = voice.name.toLowerCase();
+      let score = 0;
+      if (/^pt[-_]BR$/i.test(voice.lang)) score += 20;
+      if (/natural|neural|online/.test(name)) score += 50;
+      if (/enhanced|premium|aprimorad/.test(name)) score += 45;
+      if (/francisca|thalita|fernanda|raquel|yara|camila/.test(name)) score += 35;
+      if (/google/.test(name)) score += 30;
+      if (/luciana/.test(name)) score += 18;
+      if (/compact|espeak|festival/.test(name)) score -= 30;
+      if (!voice.localService) score += 10; // vozes em nuvem tendem a ser bem mais naturais
+      return score;
+    };
+
+    const sorted = [...pool].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+    this.cachedVoice = sorted[0] || null;
+    return this.cachedVoice;
+  }
 
   setVoiceEnabled(enabled: boolean) {
     this.isVoiceEnabled = enabled;
@@ -31,7 +74,7 @@ class NavigationVoiceService {
   }
 
   /**
-   * Sintetiza e fala o texto em voz alta em Português
+   * Sintetiza e fala o texto com tom calmo, acolhedor e ritmo mais natural em Português
    */
   speak(text: string, force = false, dedupeKey = text) {
     if (!this.isVoiceEnabled) return;
@@ -40,14 +83,16 @@ class NavigationVoiceService {
     if (!force && dedupeKey === this.lastSpokenKey) return;
 
     try {
+      if (force) {
+        window.speechSynthesis.cancel();
+      }
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = 'pt-BR';
-      const voices = window.speechSynthesis.getVoices();
-      const brazilianVoices = voices.filter(voice => /^pt[-_]BR$/i.test(voice.lang));
-      utterance.voice = brazilianVoices.find(voice => /natural|online|google|francisca|luciana/i.test(voice.name)) || brazilianVoices[0] || null;
-      utterance.rate = 0.92;
-      utterance.pitch = 1.0;
-      utterance.volume = 0.9;
+      utterance.voice = this.pickBestVoice();
+      // Cadência um pouco mais lenta e tom levemente mais grave/suave para transmitir calma
+      utterance.rate = 0.88;
+      utterance.pitch = 0.96;
+      utterance.volume = 0.95;
       utterance.onerror = () => {
         if (this.lastSpokenKey === dedupeKey) this.lastSpokenKey = '';
       };
