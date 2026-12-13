@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, MessageSquareHeart, Heart, Users, Plus, Flag } from 'lucide-react';
+import { X, MessageSquareHeart, Heart, Users, Plus, Flag, ShieldCheck, ChevronDown, ChevronUp } from 'lucide-react';
 import type { GuardianTip } from '../types';
 import type { CommunityReportReason } from '../services/supabaseService';
 
@@ -25,6 +25,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
   const [reportReasons, setReportReasons] = useState<Record<string, CommunityReportReason | ''>>({});
   const [reportMessage, setReportMessage] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'urgent' | 'safe'>('all');
+  const [showRules, setShowRules] = useState(false);
 
   if (!isOpen) return null;
 
@@ -78,8 +79,31 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
           </div>
           <div>
             <h3 id="guardian-feed-title" className="font-extrabold text-base text-[#041B2D]">Mural da Rede de Mulheres</h3>
-            <p className="text-xs text-slate-500 font-medium">Relatos enviados pela comunidade, ordenados por trecho</p>
+            <p className="text-xs text-slate-500 font-medium">Relatos anônimos da comunidade • Não substitui o 190/180</p>
           </div>
+        </div>
+
+        {/* Regras e Transparência da Moderação (Retrátil) */}
+        <div className="mt-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/80 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowRules((prev) => !prev)}
+            className="w-full px-3 py-2 flex items-center justify-between text-[11px] font-bold text-[#041B2D] hover:bg-slate-100/80 transition"
+          >
+            <span className="flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-teal-700" />
+              Regras e moderação da rede
+            </span>
+            {showRules ? <ChevronUp className="w-3.5 h-3.5 text-slate-500" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-500" />}
+          </button>
+          {showRules && (
+            <div className="px-3 pb-3 pt-1 text-[11px] text-slate-600 space-y-1.5 border-t border-slate-200/60 leading-snug">
+              <p><strong className="text-[#041B2D]">Pode publicar:</strong> iluminação, movimento, comércio aberto, portaria com vigia e trechos desertos.</p>
+              <p><strong className="text-[#041B2D]">Não pode:</strong> nomes pessoais, placas, fotos de pessoas ou acusações públicas.</p>
+              <p><strong className="text-[#041B2D]">Revisão:</strong> denúncias vão para análise manual; relatos antigos perdem peso automaticamente.</p>
+              <p className="text-amber-800 font-medium">Ausência de relatos não significa que a rua seja segura — apenas que ninguém avaliou recentemente.</p>
+            </div>
+          )}
         </div>
 
         {/* Filtros de Precisão */}
@@ -126,8 +150,20 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                       {tip.authorName.charAt(0)}
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-[#041B2D] leading-tight">{tip.authorName}</p>
-                      <span className="text-[10px] text-teal-700 font-bold">{tip.authorLevel}</span>
+                      <p className="text-xs font-bold text-[#041B2D] leading-tight">Relato anônimo</p>
+                      <span className={`text-[10px] font-bold ${
+                        reportedIds.includes(tip.id)
+                          ? 'text-amber-700'
+                          : tip.isUrgent
+                          ? 'text-rose-700'
+                          : 'text-teal-700'
+                      }`}>
+                        {reportedIds.includes(tip.id)
+                          ? 'Em revisão manual'
+                          : tip.isUrgent
+                          ? 'Alerta da comunidade'
+                          : 'Observação recente'}
+                      </span>
                     </div>
                   </div>
                   <span className="text-[10px] text-slate-400 font-medium">{Number.isNaN(Date.parse(tip.createdAt)) ? tip.createdAt : new Date(tip.createdAt).toLocaleString('pt-BR')}</span>

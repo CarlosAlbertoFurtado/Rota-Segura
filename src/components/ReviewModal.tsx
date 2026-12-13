@@ -84,17 +84,31 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
         </button>
 
         {isSuccess ? (
-          <div className="text-center py-8 space-y-3 animate-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto ring-8 ring-emerald-50">
+          <div className="text-center py-6 space-y-4 animate-in zoom-in-95 duration-200">
+            <div className="w-16 h-16 bg-teal-50 text-teal-700 rounded-full flex items-center justify-center mx-auto ring-8 ring-teal-50/50">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-xl font-extrabold text-slate-900">Seu recado foi publicado!</h3>
-            <p className="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed font-medium">
-              O relato foi gravado no mural comunitário. Ele descreve uma experiência e não garante a segurança do trecho.
-            </p>
-            <div className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 px-3.5 py-1.5 rounded-full text-xs font-bold border border-emerald-200">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Relato publicado no mural</span>
+            <div>
+              <h3 className="text-xl font-extrabold text-[#041B2D]">Obrigada por cuidar da rede!</h3>
+              <p className="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed mt-1">
+                Seu relato já está no mural de forma anônima. Ele ajuda outras mulheres a avaliarem este trecho, sem substituir os serviços de emergência.
+              </p>
+            </div>
+            {/* Ciclo de vida do relato (fecha o ciclo da contribuição) */}
+            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-left max-w-xs mx-auto space-y-2 text-[11px]">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-[#041B2D]">Status do relato</span>
+                <span className="bg-teal-100 text-teal-900 font-bold px-2 py-0.5 rounded-full">Recebido</span>
+              </div>
+              <p className="text-slate-600 leading-snug">
+                • <strong>Visível no mural</strong> imediatamente para a comunidade.
+              </p>
+              <p className="text-slate-600 leading-snug">
+                • <strong>Validade:</strong> relatos recentes têm mais peso no mapa; os antigos perdem relevância automaticamente.
+              </p>
+              <p className="text-slate-600 leading-snug">
+                • <strong>Moderação:</strong> qualquer usuária pode sinalizar o item para revisão manual da equipe.
+              </p>
             </div>
           </div>
         ) : (
