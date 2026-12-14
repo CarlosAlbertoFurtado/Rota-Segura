@@ -26,6 +26,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
   const [reportMessage, setReportMessage] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'urgent' | 'safe'>('all');
   const [showRules, setShowRules] = useState(false);
+  const [statusVotes, setStatusVotes] = useState<Record<string, 'still_same' | 'normalized'>>({});
 
   if (!isOpen) return null;
 
@@ -190,6 +191,43 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                 <p className="text-xs text-slate-700 mt-2 leading-relaxed bg-white p-2.5 rounded-xl border border-slate-200/70 font-medium">
                   "{tip.message}"
                 </p>
+
+                {/* Validação rápida para alertas e trechos de atenção */}
+                {(tip.isUrgent || tip.feltSafe === false) && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 mt-2 bg-white/80 border border-rose-200/70 rounded-xl px-2.5 py-1.5">
+                    <span className="text-[10px] font-semibold text-rose-900">
+                      {statusVotes[tip.id] === 'still_same'
+                        ? 'Confirmado: continua assim'
+                        : statusVotes[tip.id] === 'normalized'
+                        ? 'Marcado como normalizado'
+                        : 'Passou por aqui agora?'}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setStatusVotes((prev) => ({ ...prev, [tip.id]: 'still_same' }))}
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border transition ${
+                          statusVotes[tip.id] === 'still_same'
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-white text-rose-800 border-rose-200 hover:bg-rose-50'
+                        }`}
+                      >
+                        Ainda está assim
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setStatusVotes((prev) => ({ ...prev, [tip.id]: 'normalized' }))}
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border transition ${
+                          statusVotes[tip.id] === 'normalized'
+                            ? 'bg-teal-700 text-white border-teal-700'
+                            : 'bg-white text-teal-800 border-teal-200 hover:bg-teal-50'
+                        }`}
+                      >
+                        Já normalizou
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Rodapé do Card com Agradecimento */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 mt-1 border-t border-slate-200/60">

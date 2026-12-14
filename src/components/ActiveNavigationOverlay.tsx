@@ -106,11 +106,10 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
           {/* Botão de Voz ao Vivo (Substitui completamente o antigo Disfarce) */}
           <button
             onClick={toggleVoice}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shadow-sm border ${
-              isVoiceActive
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shadow-sm border ${isVoiceActive
                 ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                 : 'bg-slate-100 text-slate-500 border-slate-200'
-            }`}
+              }`}
             title={isVoiceActive ? 'Silenciar orientações de voz' : 'Ativar orientações de voz'}
           >
             {isVoiceActive ? (
@@ -138,8 +137,8 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
             {guidance.instruction}
           </p>
           <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 text-[11px] text-slate-500 font-medium">
-                <span>Destino: <strong>{destination.name}</strong></span>
-                <span className="text-emerald-700 font-bold">~{guidance.distanceToDestinationMeters} m pela rota</span>
+            <span>Destino: <strong>{destination.name}</strong></span>
+            <span className="text-emerald-700 font-bold">~{guidance.distanceToDestinationMeters} m pela rota</span>
           </div>
         </div>
 
@@ -172,17 +171,29 @@ export const ActiveNavigationOverlay: React.FC<ActiveNavigationOverlayProps> = (
         </button>
 
         {/* Ações disponíveis durante o trajeto */}
-        <div className="flex items-center justify-between px-2 pt-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2 pt-0.5">
           <button
             onClick={onOpenShareModal}
             className="text-xs text-emerald-700 hover:text-emerald-800 font-bold flex items-center gap-1.5 py-1"
           >
             <Share2 className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Compartilhar trajeto no WhatsApp</span>
+            <span>Compartilhar trajeto</span>
           </button>
 
-          <span className="text-[10px] text-slate-500">Orientações dependem do GPS e do mapa de ruas.</span>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(
+              `Cheguei bem ao meu destino (${destination.name}) usando o Rota Segura.`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-teal-800 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-3 py-1 rounded-full font-bold transition"
+          >
+            Avisar "Cheguei bem"
+          </a>
         </div>
+        <p className="text-[10px] text-center text-slate-500">
+          Orientações dependem do GPS e do mapa de ruas.
+        </p>
       </div>
     </div>
   );
