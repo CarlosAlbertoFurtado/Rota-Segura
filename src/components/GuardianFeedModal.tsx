@@ -151,7 +151,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                       {tip.authorName.charAt(0)}
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-[#041B2D] leading-tight">Relato anônimo</p>
+                      <p className="text-xs font-bold text-[#041B2D] leading-tight">Mulher da rede</p>
                       <span className={`text-[10px] font-bold ${
                         reportedIds.includes(tip.id)
                           ? 'text-amber-700'
@@ -160,10 +160,10 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                           : 'text-teal-700'
                       }`}>
                         {reportedIds.includes(tip.id)
-                          ? 'Em revisão manual'
+                          ? 'Em revisão pela equipe'
                           : tip.isUrgent
-                          ? 'Alerta da comunidade'
-                          : 'Observação recente'}
+                          ? 'Pediu atenção aqui'
+                          : 'Passou por aqui'}
                       </span>
                     </div>
                   </div>
@@ -233,7 +233,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 mt-1 border-t border-slate-200/60">
                   <span className="text-[10px] text-slate-500 font-medium flex items-center gap-1">
                     <Users className="w-3 h-3 text-slate-400" />
-                    Relato de usuária • não verificado
+                    Experiência pessoal • não oficial
                   </span>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -247,7 +247,7 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
                     }`}
                   >
                     <Heart className={`w-3.5 h-3.5 ${hasThanked ? 'fill-current text-rose-600' : 'text-slate-400'}`} />
-                    <span>{hasThanked ? 'Agradeceu!' : 'Agradecer'}</span>
+                    <span>{hasThanked ? 'Obrigada!' : 'Obrigada'}</span>
                     <span className="opacity-75">({tip.thanksCount})</span>
                   </button>
                   <select aria-label="Motivo da denúncia" value={reportReasons[tip.id] || ''} disabled={reportedIds.includes(tip.id)} onChange={(event) => setReportReasons(prev => ({ ...prev, [tip.id]: event.target.value as CommunityReportReason | '' }))} className="min-h-11 max-w-32 rounded-full border border-slate-200 bg-white px-2 text-[11px] text-slate-700">

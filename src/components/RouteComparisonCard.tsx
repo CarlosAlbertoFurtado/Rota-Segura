@@ -47,8 +47,8 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
               key={route.id}
               onClick={() => onSelectRoute(route.id)}
               className={`py-2 px-1 rounded-xl text-center transition-all ${isSelected
-                  ? 'bg-white text-slate-900 shadow-sm font-bold'
-                  : 'text-slate-600 hover:text-slate-900 font-medium'
+                ? 'bg-white text-slate-900 shadow-sm font-bold'
+                : 'text-slate-600 hover:text-slate-900 font-medium'
                 }`}
             >
               <p className="text-xs">{label}</p>
@@ -83,7 +83,9 @@ export const RouteComparisonCard: React.FC<RouteComparisonCardProps> = ({
             <div className="flex items-center gap-1.5 text-slate-600 font-medium truncate">
               <Users className="w-3.5 h-3.5 text-teal-700 shrink-0" />
               <span className="truncate">
-                {selectedRoute.alertsCount} sinal(is) de atenção na rota • {selectedRoute.safeHavensCount} ponto(s) de apoio cadastrados
+                {selectedRoute.alertsCount === 0 && selectedRoute.safeHavensCount === 0
+                  ? 'Sem relatos por aqui — seja a primeira a contar'
+                  : `${selectedRoute.alertsCount > 0 ? `${selectedRoute.alertsCount} aviso(s) por aqui` : 'Sem avisos de risco'} • ${selectedRoute.safeHavensCount} apoio(s) perto`}
               </span>
             </div>
             <button

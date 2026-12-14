@@ -130,8 +130,8 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
                   <MapPin className="w-3.5 h-3.5 text-teal-600 shrink-0" />
                   <span>
                     {reportCoords
-                      ? `Localização capturada (${reportCoords.lat.toFixed(4)}, ${reportCoords.lng.toFixed(4)})`
-                      : 'Localização do trajeto'}
+                      ? 'Ponto marcado por você no mapa'
+                      : 'Trecho do seu trajeto'}
                   </span>
                 </div>
                 <input
