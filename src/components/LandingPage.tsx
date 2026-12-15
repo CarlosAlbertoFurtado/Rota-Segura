@@ -10,6 +10,7 @@ import {
   MapPin
 } from 'lucide-react';
 import { AppPreviewShowcase } from './AppPreviewShowcase';
+import { BrandLogo } from './BrandLogo';
 
 interface LandingPageProps {
   onEnterApp: () => void;
@@ -68,7 +69,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
   };
 
   return (
-    <div className="min-h-screen relative bg-[#0B1622] text-white font-sans antialiased selection:bg-teal-300 selection:text-[#041B2D] overflow-x-hidden">
+    <div className="min-h-screen relative bg-[#140A1E] text-white font-sans antialiased selection:bg-[#E9D5FF] selection:text-[#1B0E26] overflow-x-hidden">
       {/* =========================================================
           FUNDO FOTOGRÁFICO RESPONSIVO EM TODA A LANDING PAGE
           (Enquadramento otimizado para smartphone e desktop)
@@ -77,9 +78,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
         <img
           src="/hero-city.jpg"
           alt=""
-          className="w-full h-full object-cover object-[50%_38%] sm:object-center opacity-50"
+          className="w-full h-full object-cover object-[50%_38%] sm:object-center opacity-45"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#07111C]/88 via-[#0A1624]/80 to-[#07111C]/92" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#140A1E]/90 via-[#1E0F2E]/82 to-[#12081B]/94" />
       </div>
 
       {/* =========================================================
@@ -89,19 +90,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
         <div
           role="dialog"
           aria-label="Apresentação Rota Segura"
-          className={`fixed inset-0 z-[100] bg-[#041B2D] flex flex-col items-center justify-center px-6 transition-all duration-1000 ease-in-out ${
+          className={`fixed inset-0 z-[100] bg-gradient-to-b from-[#1B0E26] via-[#140A1E] to-[#0E0616] flex flex-col items-center justify-center px-6 transition-all duration-1000 ease-in-out ${
             introExiting ? '-translate-y-full opacity-95' : 'translate-y-0 opacity-100'
           }`}
         >
           <div className="flex flex-col items-center text-center">
             <div className="mb-5 animate-logo-entrance">
-              <img
-                src="/logo.jpg"
-                alt="Rota Segura"
-                width={104}
-                height={104}
-                className="w-24 h-24 sm:w-26 sm:h-26 rounded-full object-cover ring-2 ring-teal-400 shadow-2xl"
-              />
+              <BrandLogo className="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-[0_14px_35px_rgba(192,132,252,0.32)]" />
             </div>
 
             <div className="overflow-hidden">
@@ -109,13 +104,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white animate-text-mask"
                 style={{ animationDelay: '0.55s' }}
               >
-                Rota <span className="text-teal-300">Segura</span>
+                Rota <span className="text-[#E9D5FF]">Segura</span>
               </p>
             </div>
 
             <div className="overflow-hidden mt-2.5">
               <p
-                className="text-sm sm:text-base text-teal-100/95 font-medium tracking-wide animate-text-mask"
+                className="text-sm sm:text-base text-purple-100/90 font-medium tracking-wide animate-text-mask"
                 style={{ animationDelay: '1.05s' }}
               >
                 Nunca mais caminhe sozinha.
@@ -126,7 +121,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
           <button
             type="button"
             onClick={handleSkipIntro}
-            className="absolute bottom-8 text-xs font-medium text-slate-300 hover:text-teal-300 transition py-2 px-4"
+            className="absolute bottom-8 text-xs font-medium text-purple-200/75 hover:text-[#E9D5FF] transition py-2 px-4"
           >
             Pular
           </button>
@@ -136,25 +131,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
       {/* =========================================================
           1. NAVBAR RESPONSIVA
       ========================================================== */}
-      <header className="sticky top-0 z-50 bg-[#07111C]/85 backdrop-blur-md border-b border-white/10">
+      <header className="sticky top-0 z-50 bg-[#140A1E]/85 backdrop-blur-md border-b border-purple-200/12">
         <div className="max-w-5xl mx-auto px-4 sm:px-5 h-14 sm:h-16 flex items-center justify-between">
           <a href="#" className="flex items-center gap-2 focus:outline-none">
-            <img
-              src="/logo.jpg"
-              alt="Logo Rota Segura"
-              width={34}
-              height={34}
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover ring-1 ring-teal-400/60"
-            />
+            <BrandLogo className="w-8 h-8 sm:w-9 sm:h-9" />
             <span className="font-display font-extrabold text-sm sm:text-base tracking-tight text-white">
-              Rota<span className="text-teal-300">Segura</span>
+              Rota<span className="text-[#E9D5FF]">Segura</span>
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-wider bg-white/10 text-teal-200 border border-white/15 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold uppercase tracking-wider bg-purple-300/15 text-[#E9D5FF] border border-purple-300/25 px-2 py-0.5 rounded-full">
               Beta
             </span>
           </a>
 
-          <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-7 text-sm font-medium text-stone-300">
+          <nav aria-label="Navegação principal" className="hidden md:flex items-center gap-7 text-sm font-medium text-purple-100/80">
             <a href="#identificacao" className="hover:text-white transition">Por que usar</a>
             <a href="#como-protege" className="hover:text-white transition">Como funciona</a>
             <a href="#beta" className="hover:text-white transition">Versão Beta</a>
@@ -165,7 +154,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
               type="button"
               onClick={onOpenSOS}
               aria-label="Abrir painel de emergência SOS e 190"
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-rose-200 bg-rose-500/20 hover:bg-rose-600 hover:text-white border border-rose-400/30 px-3.5 py-2 rounded-full transition min-h-[40px]"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-rose-200 bg-rose-500/20 hover:bg-rose-600 hover:text-white border border-rose-400/35 px-3.5 py-2 rounded-full transition min-h-[40px]"
             >
               <PhoneCall className="w-3.5 h-3.5" />
               <span>SOS 190</span>
@@ -174,7 +163,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
             <button
               type="button"
               onClick={onEnterApp}
-              className="inline-flex items-center gap-1.5 sm:gap-2 bg-teal-400 hover:bg-teal-300 text-[#041B2D] text-xs sm:text-sm font-extrabold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full transition active:scale-[0.98] min-h-[38px] sm:min-h-[40px]"
+              className="inline-flex items-center gap-1.5 sm:gap-2 bg-gradient-to-r from-[#D8B4FE] to-[#F9A8D4] hover:from-[#E9D5FF] hover:to-[#FBCFE8] text-[#1B0E26] text-xs sm:text-sm font-extrabold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full transition active:scale-[0.98] min-h-[38px] sm:min-h-[40px] shadow-md shadow-purple-950/40"
             >
               <span>Abrir mapa</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -187,11 +176,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
         {/* =========================================================
             2. HERO RESPONSIVO (MOBILE-FIRST + DESKTOP)
         ========================================================== */}
-        <section className="pt-8 pb-12 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24 border-b border-white/10">
+        <section className="pt-8 pb-12 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24 border-b border-purple-200/12">
           <div className="max-w-5xl mx-auto px-4 sm:px-5 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Coluna Esquerda */}
             <div className="lg:col-span-7 space-y-5 sm:space-y-6 animate-fade-up">
-              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-teal-300">
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-[#E9D5FF]">
                 Feito por e para mulheres
               </p>
 
@@ -201,7 +190,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 <br className="hidden sm:block" /> para voltar para casa.
               </h1>
 
-              <p className="text-sm sm:text-base text-stone-200 leading-relaxed max-w-[500px] [text-wrap:pretty]">
+              <p className="text-sm sm:text-base text-purple-100/85 leading-relaxed max-w-[500px] [text-wrap:pretty]">
                 Tirar o fone na esquina, fingir ligação ou mandar sua localização só para andar três quarteirões. O <strong className="text-white font-semibold">Rota Segura</strong> compara caminhos a pé e destaca relatos recentes enviados pela comunidade.
               </p>
 
@@ -209,7 +198,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 <button
                   type="button"
                   onClick={onEnterApp}
-                  className="group inline-flex items-center justify-center gap-2.5 bg-teal-400 hover:bg-teal-300 text-[#041B2D] font-extrabold px-6 sm:px-7 py-3.5 sm:py-4 rounded-full text-sm shadow-lg transition active:scale-[0.98] min-h-[48px]"
+                  className="group inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-[#D8B4FE] to-[#F9A8D4] hover:from-[#E9D5FF] hover:to-[#FBCFE8] text-[#1B0E26] font-extrabold px-6 sm:px-7 py-3.5 sm:py-4 rounded-full text-sm shadow-lg shadow-purple-950/50 transition active:scale-[0.98] min-h-[48px]"
                 >
                   <span>Traçar minha rota segura</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -217,23 +206,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
 
                 <a
                   href="#como-protege"
-                  className="inline-flex items-center justify-center text-sm font-semibold text-white hover:text-teal-200 bg-white/10 hover:bg-white/15 border border-white/25 px-6 py-3.5 sm:py-4 rounded-full transition min-h-[48px]"
+                  className="inline-flex items-center justify-center text-sm font-semibold text-white hover:text-[#E9D5FF] bg-white/10 hover:bg-white/15 border border-purple-200/25 px-6 py-3.5 sm:py-4 rounded-full transition min-h-[48px]"
                 >
                   Ver como funciona
                 </a>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-stone-300 pt-1">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-purple-100/80 pt-1">
                 <span className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-teal-300" />
+                  <Check className="w-4 h-4 text-[#E9D5FF]" />
                   100% gratuito
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-teal-300" />
+                  <Check className="w-4 h-4 text-[#E9D5FF]" />
                   Direto no navegador
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-teal-300" />
+                  <Check className="w-4 h-4 text-[#E9D5FF]" />
                   Sem cadastro demorado
                 </span>
               </div>
@@ -255,7 +244,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
           className="reveal-section max-w-5xl mx-auto px-4 sm:px-5 py-14 sm:py-24"
         >
           <div className="max-w-3xl mb-8 sm:mb-10">
-            <p className="text-xs font-bold uppercase tracking-wider text-teal-300 mb-2.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#E9D5FF] mb-2.5">
               A nossa realidade
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white leading-[1.2] [text-wrap:balance]">
@@ -263,7 +252,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
             </h2>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6 sm:gap-12 pt-7 border-t border-white/15 text-sm sm:text-base text-stone-200 leading-relaxed [text-wrap:pretty]">
+          <div className="grid md:grid-cols-2 gap-6 sm:gap-12 pt-7 border-t border-purple-200/15 text-sm sm:text-base text-purple-100/85 leading-relaxed [text-wrap:pretty]">
             <p>
               Quem volta da faculdade ou do trabalho à noite sabe que os mapas comuns mandam cortar por ruas vazias só para ganhar dois minutos.
             </p>
@@ -279,11 +268,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
         <section
           id="como-protege"
           ref={addRevealRef}
-          className="reveal-section bg-[#07111C]/55 backdrop-blur-[2px] border-y border-white/10 py-14 sm:py-24"
+          className="reveal-section bg-[#140A1E]/60 backdrop-blur-[2px] border-y border-purple-200/12 py-14 sm:py-24"
         >
           <div className="max-w-5xl mx-auto px-4 sm:px-5">
             <div className="max-w-xl mb-10 sm:mb-12">
-              <p className="text-xs font-bold uppercase tracking-wider text-teal-300 mb-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#E9D5FF] mb-2">
                 Na prática
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white leading-tight [text-wrap:balance]">
@@ -292,50 +281,50 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
             </div>
 
             <div className="grid sm:grid-cols-2 gap-5 sm:gap-6">
-              <div className="bg-[#FAF8F5] text-[#041B2D] border border-white/80 rounded-3xl p-5 sm:p-6 space-y-2.5 shadow-lg hover:-translate-y-0.5 transition-all duration-300">
-                <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-800 flex items-center justify-center">
+              <div className="bg-[#FDF8FC] text-[#1B0E26] border border-purple-100 rounded-3xl p-5 sm:p-6 space-y-2.5 shadow-lg hover:-translate-y-0.5 transition-all duration-300">
+                <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
-                <h3 className="font-display text-base font-bold text-[#041B2D] [text-wrap:balance]">
+                <h3 className="font-display text-base font-bold text-[#1B0E26] [text-wrap:balance]">
                   Escolha o trajeto mais iluminado
                 </h3>
-                <p className="text-sm text-stone-600 leading-relaxed [text-wrap:pretty]">
+                <p className="text-sm text-slate-600 leading-relaxed [text-wrap:pretty]">
                   Compare os caminhos pedestres encontrados e consulte alertas e pontos de apoio que estejam cadastrados na área.
                 </p>
               </div>
 
-              <div className="bg-[#FAF8F5] text-[#041B2D] border border-white/80 rounded-3xl p-5 sm:p-6 space-y-2.5 shadow-lg hover:-translate-y-0.5 transition-all duration-300">
-                <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-800 flex items-center justify-center">
+              <div className="bg-[#FDF8FC] text-[#1B0E26] border border-purple-100 rounded-3xl p-5 sm:p-6 space-y-2.5 shadow-lg hover:-translate-y-0.5 transition-all duration-300">
+                <div className="w-10 h-10 rounded-2xl bg-purple-100/80 text-purple-800 flex items-center justify-center">
                   <Volume2 className="w-5 h-5" />
                 </div>
-                <h3 className="font-display text-base font-bold text-[#041B2D] [text-wrap:balance]">
+                <h3 className="font-display text-base font-bold text-[#1B0E26] [text-wrap:balance]">
                   Voz em português no seu fone
                 </h3>
-                <p className="text-sm text-stone-600 leading-relaxed [text-wrap:pretty]">
+                <p className="text-sm text-slate-600 leading-relaxed [text-wrap:pretty]">
                   Guarde o celular na bolsa ou no bolso. O GPS acompanha seus passos enquanto a voz guia você rua a rua em tempo real.
                 </p>
               </div>
 
-              <div className="bg-[#FAF8F5] text-[#041B2D] border border-white/80 rounded-3xl p-5 sm:p-6 space-y-2.5 shadow-lg hover:-translate-y-0.5 transition-all duration-300">
-                <div className="w-10 h-10 rounded-2xl bg-stone-200/70 text-[#041B2D] flex items-center justify-center">
+              <div className="bg-[#FDF8FC] text-[#1B0E26] border border-purple-100 rounded-3xl p-5 sm:p-6 space-y-2.5 shadow-lg hover:-translate-y-0.5 transition-all duration-300">
+                <div className="w-10 h-10 rounded-2xl bg-fuchsia-100/80 text-fuchsia-800 flex items-center justify-center">
                   <HeartHandshake className="w-5 h-5" />
                 </div>
-                <h3 className="font-display text-base font-bold text-[#041B2D] [text-wrap:balance]">
+                <h3 className="font-display text-base font-bold text-[#1B0E26] [text-wrap:balance]">
                   Uma mulher protege a próxima
                 </h3>
-                <p className="text-sm text-stone-600 leading-relaxed [text-wrap:pretty]">
+                <p className="text-sm text-slate-600 leading-relaxed [text-wrap:pretty]">
                   Deixe dicas sobre qual calçada tem mais movimento, portarias com vigia ou alertas de iluminação para quem vem depois.
                 </p>
               </div>
 
-              <div className="bg-[#FAF8F5] text-[#041B2D] border border-white/80 rounded-3xl p-5 sm:p-6 space-y-2.5 shadow-lg hover:-translate-y-0.5 transition-all duration-300">
+              <div className="bg-[#FDF8FC] text-[#1B0E26] border border-purple-100 rounded-3xl p-5 sm:p-6 space-y-2.5 shadow-lg hover:-translate-y-0.5 transition-all duration-300">
                 <div className="w-10 h-10 rounded-2xl bg-rose-100/80 text-rose-700 flex items-center justify-center">
                   <Share2 className="w-5 h-5" />
                 </div>
-                <h3 className="font-display text-base font-bold text-[#041B2D] [text-wrap:balance]">
+                <h3 className="font-display text-base font-bold text-[#1B0E26] [text-wrap:balance]">
                   Link do Anjo e 190 em 1 toque
                 </h3>
-                <p className="text-sm text-stone-600 leading-relaxed [text-wrap:pretty]">
+                <p className="text-sm text-slate-600 leading-relaxed [text-wrap:pretty]">
                   Envie seu trajeto pelo WhatsApp para uma amiga ou familiar e mantenha a ligação direta para 190 e 180 sempre visível.
                 </p>
               </div>
@@ -351,17 +340,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
           ref={addRevealRef}
           className="reveal-section max-w-5xl mx-auto px-4 sm:px-5 py-14 sm:py-24"
         >
-          <div className="bg-[#07111C]/85 backdrop-blur-md border border-white/15 text-white rounded-[28px] sm:rounded-[32px] p-6 sm:p-12 grid md:grid-cols-12 gap-6 sm:gap-8 items-center shadow-2xl">
+          <div className="bg-[#1B0E26]/88 backdrop-blur-md border border-purple-200/20 text-white rounded-[28px] sm:rounded-[32px] p-6 sm:p-12 grid md:grid-cols-12 gap-6 sm:gap-8 items-center shadow-2xl">
             <div className="md:col-span-8 space-y-4">
               <div className="flex items-center gap-3">
-                <img
-                  src="/logo.jpg"
-                  alt="Rota Segura"
-                  width={44}
-                  height={44}
-                  className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover ring-2 ring-teal-400"
-                />
-                <span className="text-xs font-bold uppercase tracking-wider text-teal-300">
+                <BrandLogo className="w-10 h-10 sm:w-11 sm:h-11" />
+                <span className="text-xs font-bold uppercase tracking-wider text-[#E9D5FF]">
                   Versão Beta Aberta
                 </span>
               </div>
@@ -370,13 +353,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
                 Esta é a nossa primeira versão — e ela só fica completa com você.
               </h2>
 
-              <p className="text-sm sm:text-base text-stone-300 leading-relaxed [text-wrap:pretty]">
+              <p className="text-sm sm:text-base text-purple-100/80 leading-relaxed [text-wrap:pretty]">
                 O site está em <strong className="text-white">versão Beta</strong> e em evolução constante. O mapa, a voz por GPS e a rede colaborativa já funcionam hoje, e ainda vamos adicionar muitas funções novas e mais bairros sugeridos por vocês.
               </p>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-teal-200 pt-1">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-purple-200 pt-1">
                 <span className="flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5" />
+                  <MapPin className="w-3.5 h-3.5 text-pink-300" />
                   Ajude a mapear seu bairro hoje
                 </span>
               </div>
@@ -386,7 +369,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
               <button
                 type="button"
                 onClick={onEnterApp}
-                className="w-full md:w-auto group inline-flex items-center justify-center gap-2.5 bg-teal-400 hover:bg-teal-300 text-[#041B2D] font-extrabold px-7 py-4 rounded-full text-sm transition active:scale-[0.98] min-h-[48px]"
+                className="w-full md:w-auto group inline-flex items-center justify-center gap-2.5 bg-gradient-to-r from-[#D8B4FE] to-[#F9A8D4] hover:from-[#E9D5FF] hover:to-[#FBCFE8] text-[#1B0E26] font-extrabold px-7 py-4 rounded-full text-sm transition active:scale-[0.98] min-h-[48px] shadow-lg shadow-purple-950/40"
               >
                 <span>Entrar no mapa</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -399,16 +382,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onEnterApp, onOpenSOS 
       {/* =========================================================
           6. RODAPÉ
       ========================================================== */}
-      <footer className="relative z-10 border-t border-white/10 bg-[#07111C]/90 backdrop-blur-md py-8">
-        <div className="max-w-5xl mx-auto px-4 sm:px-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-300">
+      <footer className="relative z-10 border-t border-purple-200/12 bg-[#12081B]/92 backdrop-blur-md py-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-purple-100/75">
           <div className="flex items-center gap-2.5">
-            <img
-              src="/logo.jpg"
-              alt="Rota Segura"
-              width={24}
-              height={24}
-              className="w-6 h-6 rounded-full object-cover ring-1 ring-teal-400/50"
-            />
+            <BrandLogo className="w-6 h-6" />
             <span className="font-display font-bold text-white">Rota Segura</span>
             <span>&bull;</span>
             <span>Versão Beta</span>

@@ -1,6 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" rx="128" fill="#4c1d95"/>
-  <path d="M256 64L112 128V240C112 344 176 432 256 464C336 432 400 344 400 240V128L256 64Z" fill="#7c3aed" stroke="#a78bfa" stroke-width="16"/>
-  <path d="M256 220V340M256 340L210 295M256 340L302 295" stroke="#34d399" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="256" cy="180" r="24" fill="#34d399"/>
+  <defs>
+    <linearGradient id="bg" x1="64" y1="48" x2="448" y2="464" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D1441"/>
+      <stop offset="100%" stop-color="#140A1E"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="40" y1="40" x2="472" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E9D5FF"/>
+      <stop offset="55%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#F472B6"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="128" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="224" stroke="url(#ring)" stroke-width="18"/>
+  <path d="M120 412C198 392 332 366 384 328C414 306 396 276 336 276" stroke="url(#ring)" stroke-width="18" stroke-linecap="round"/>
+  <path d="M256 84C183 84 124 143 124 216C124 298 220 368 248 388C253 391 259 391 264 388C292 368 388 298 388 216C388 143 329 84 256 84Z" fill="#FFFBFD"/>
+  <circle cx="256" cy="212" r="92" fill="url(#bg)"/>
+  <path d="M209 291C221 270 232 257 235 238C226 234 220 226 219 216C207 220 195 226 184 238C191 207 212 188 242 182C255 166 270 153 287 146C285 158 289 169 297 178C307 189 316 199 318 203C319 206 318 209 314 210L309 212C312 218 312 223 309 227C312 231 311 236 307 239C307 246 303 250 292 250C281 251 273 248 267 245C265 261 271 276 283 292C274 298 265 302 256 304C239 304 222 300 209 291Z" fill="#FFFBFD"/>
 </svg>

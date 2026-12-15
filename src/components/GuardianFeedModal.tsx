@@ -74,25 +74,25 @@ export const GuardianFeedModal: React.FC<GuardianFeedModalProps> = ({
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-          <div className="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center ring-4 ring-teal-50/60">
+        <div className="flex items-center gap-2.5 pb-3 border-b border-purple-100">
+          <div className="w-10 h-10 rounded-2xl bg-purple-50 text-purple-800 flex items-center justify-center ring-4 ring-purple-50/70">
             <MessageSquareHeart className="w-5 h-5" />
           </div>
           <div>
-            <h3 id="guardian-feed-title" className="font-extrabold text-base text-[#041B2D]">Mural da Rede de Mulheres</h3>
+            <h3 id="guardian-feed-title" className="font-extrabold text-base text-[#1B0E26]">Mural da Rede de Mulheres</h3>
             <p className="text-xs text-slate-500 font-medium">Relatos anônimos da comunidade • Não substitui o 190/180</p>
           </div>
         </div>
 
         {/* Regras e Transparência da Moderação (Retrátil) */}
-        <div className="mt-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/80 overflow-hidden">
+        <div className="mt-2.5 rounded-2xl border border-purple-100 bg-purple-50/40 overflow-hidden">
           <button
             type="button"
             onClick={() => setShowRules((prev) => !prev)}
-            className="w-full px-3 py-2 flex items-center justify-between text-[11px] font-bold text-[#041B2D] hover:bg-slate-100/80 transition"
+            className="w-full px-3 py-2 flex items-center justify-between text-[11px] font-bold text-[#1B0E26] hover:bg-purple-50/80 transition"
           >
             <span className="flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-teal-700" />
+              <ShieldCheck className="w-3.5 h-3.5 text-purple-700" />
               Regras e moderação da rede
             </span>
             {showRules ? <ChevronUp className="w-3.5 h-3.5 text-slate-500" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-500" />}

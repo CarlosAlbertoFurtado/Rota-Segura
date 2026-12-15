@@ -36,13 +36,13 @@ export const CommunityWelcomeDrawer: React.FC<CommunityWelcomeDrawerProps> = ({
     <div className="w-full transition-all duration-300">
       {/* Estado Recolhido: Pílula elegante e discreta de status da rede */}
       {!isExpanded ? (
-        <div className="flex items-center justify-between bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-full px-3.5 py-2 shadow-lg shadow-slate-900/5 text-xs text-slate-700 animate-in fade-in duration-200">
+        <div className="flex items-center justify-between bg-[#FDF9FD]/95 backdrop-blur-md border border-purple-200/80 rounded-full px-3.5 py-2 shadow-lg shadow-purple-950/5 text-xs text-slate-700 animate-in fade-in duration-200">
           <div className="flex items-center gap-2">
             <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-teal-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-teal-600"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-purple-700"></span>
             </span>
-            <span className="font-bold text-[#041B2D]">Mural da comunidade</span>
+            <span className="font-bold text-[#1B0E26]">Mural da comunidade</span>
             <span className="text-slate-400">&bull;</span>
             <span className="text-slate-600 font-medium">{tips.length} relatos no mapa</span>
           </div>

@@ -440,7 +440,7 @@ export function App() {
   }
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-slate-50 text-slate-800 overflow-hidden">
+    <div className="flex flex-col h-screen w-screen bg-[#FAF6FA] text-[#1B0E26] overflow-hidden">
       {/* 1. Header Minimalista */}
       <Header
         onOpenSOSModal={() => setIsSOSModalOpen(true)}
