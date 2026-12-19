@@ -375,7 +375,12 @@ export function App() {
   };
 
   const handleEnterApp = () => {
-    if (typeof window !== 'undefined' && window.location.hostname.includes('landing-page')) {
+    if (
+      typeof window !== 'undefined' &&
+      window.location.hostname !== 'rota-red-beta.vercel.app' &&
+      window.location.hostname !== 'localhost' &&
+      window.location.hostname !== '127.0.0.1'
+    ) {
       window.location.href = `${OFFICIAL_APP_URL}?app=true`;
       return;
     }
